@@ -44,15 +44,24 @@ def trajectory(condition, steps, seed):
     elif path in ("accelerate", "decelerate"):
         ramps = np.linspace(0.4, 1.6, steps)
         path_speed *= ramps if path == "accelerate" else ramps[::-1]
-    elif path not in ("straight", "random"):
+    elif path not in ("straight", "random", "steady-exploration"):
         raise ValueError(f"Unknown path {path}")
     # A containing arena prevents reflections on the prescribed protocols.
     half = 2 + steps * dt * path_speed.max()
     origin = np.array([half, half])
     env = Environment(dimensionality="2D", scale=2 * half, boundary_conditions="solid")
+    motion = {"speed_mean": float(path_speed.mean()), "dt": dt}
+    if path == "steady-exploration":
+        # A persistent speed and gentle random turns illustrate successive theta cycles.
+        # These are behavioral time scales (seconds) and angular velocity (rad/s).
+        motion.update(
+            speed_coherence_time=60.0,
+            rotational_velocity_coherence_time=0.4,
+            rotational_velocity_std=np.deg2rad(28),
+        )
     agent = Agent(
         env,
-        params={"speed_mean": float(path_speed.mean()), "dt": dt},
+        params=motion,
         init_pos=origin,
         init_vel=path_speed[0] * np.array([np.cos(heading[0]), np.sin(heading[0])]),
         rng_seed=seed,
@@ -63,7 +72,7 @@ def trajectory(condition, steps, seed):
     )
     points = np.empty_like(prescribed)
     for i in range(steps):
-        if path == "random":
+        if path in ("random", "steady-exploration"):
             agent.update(dt=dt)
         else:
             agent.update(dt=dt, forced_next_position=prescribed[i])

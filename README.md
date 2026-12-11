@@ -6,6 +6,8 @@ Reproduction code for *A systems model of alternating theta sweeps via firing ra
 
 [Recomputed figures](examples/figures) · [Grid module movie](examples/video-S2.gif) · [Experimental decoding movie](examples/video-S3.gif) · [Numerical checks against the paper and author code](validation/README.md)
 
+The opening movie follows a seeded canns-lib agent through 20 consecutive theta cycles after a 2 s warm-up. The dark blue trace follows the current decoded sweep and the pale traces retain earlier cycles in the same spatial frame. For this demonstration the agent changes speed slowly (60 s coherence time) and turns gently (angular velocity SD 28°/s, coherence time 0.4 s). The ring and grid use the released straight-run neural parameters. Regenerate it with `python movies.py S1 --out examples`. The paper’s random exploration protocol is available separately as `python sweeps.py random`.
+
 ## Run the straight-track comparison
 
 Python 3.12 or 3.13 with CPU JAX is sufficient. Each coupled run contains 100 HD units and 10,000 grid units. Allow several GB of memory per concurrent simulation, especially for noisy recurrent matrices.

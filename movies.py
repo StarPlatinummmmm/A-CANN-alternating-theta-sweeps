@@ -8,41 +8,100 @@ import numpy as np
 from matplotlib.animation import FuncAnimation, PillowWriter
 
 
-def movie(name, results, out):
-    fig = plt.figure(figsize=(7.4, 3), layout="constrained")
-    axes = fig.subplots(
-        1, 2 if name == "S1" else 3 if name == "S2" else 1, squeeze=False
-    )[0]
-    draw = []
-    if name == "S1":
-        trace = np.load(results / "random_seed0/traces.npz")
-        ax = axes[0]
-        ax.set(
-            xlim=(-1.16, 1.16),
-            ylim=(-1.16, 1.16),
-            aspect="equal",
-            title="Head direction",
+def exploration_movie(results, out):
+    """Show every post-warm-up cycle of a gently turning, seed-0 spatial agent."""
+    from dataclasses import replace
+
+    from sweeps import BASE, reproduce
+
+    folder = results / "steady-exploration_seed0"
+    reproduce("steady-exploration", replace(BASE, path="steady-exploration"), 0, folder)
+    start = 2000
+    with np.load(folder / "traces.npz") as trace:
+        xy = trace["xy"][start:]
+        decoded = trace["decoded"][start:]
+        heading = trace["heading"][start:]
+        # Both population decoders read rates at the beginning of each 1 ms step.
+        hd_rates = trace["hd_rates"][start - 1 : -1]
+
+    ink, blue, gray = "#25394c", "#1476a3", "#94b6c8"
+    fig, (ring, track) = plt.subplots(
+        1, 2, figsize=(210 / 25.4, 3.3), gridspec_kw={"width_ratios": [1, 1.65]}
+    )
+    fig.subplots_adjust(left=0.06, right=0.97, top=0.87, bottom=0.22, wspace=0.23)
+    ring.set(
+        xlim=(-1.12, 1.12),
+        ylim=(-1.12, 1.12),
+        aspect="equal",
+        title="Head-direction activity",
+    )
+    ring.axis("off")
+    angles = np.linspace(-np.pi, np.pi, hd_rates.shape[1] + 1)
+    unit = np.array([np.cos(angles), np.sin(angles)])
+    ring.plot(*unit, color="#ccd6dc", lw=1)
+    for deg in (0, 90, 180, 270):
+        direction = unit[:, deg * (len(angles) - 1) // 360]
+        ring.plot(*np.outer(direction, [0.95, 1.0]), color=gray, lw=1)
+    peak = hd_rates.max()
+    (profile,) = ring.plot([], [], lw=2, color=blue, label="HD firing rate")
+    (head,) = ring.plot([], [], "--", lw=1.3, color=ink, label="Animal heading")
+    track.set(
+        xlabel="x (model units)",
+        ylabel="y (model units)",
+        title="Decoded position",
+        aspect="equal",
+    )
+    track.spines[["top", "right"]].set_visible(False)
+    track.plot(*xy.T, "--", color=ink, lw=1, label="Animal path")
+    (history,) = track.plot([], [], color=gray, lw=0.9, label="Earlier sweeps")
+    (sweep,) = track.plot([], [], color=blue, lw=2, label="Current cycle")
+    (dot,) = track.plot([], [], "o", ms=4, color=blue)
+    (animal,) = track.plot([], [], "o", ms=3.5, color=ink)
+    track.update_datalim(decoded)
+    track.autoscale_view()
+    track.set_autoscale_on(False)
+    # Match the vertical plotting extents after preserving the physical aspect ratio.
+    bounds = track.get_position()
+    slot = ring.get_position(original=True)
+    ring.set_position([slot.x0, bounds.y0, slot.width, bounds.height])
+    for ax, columns in [(ring, 2), (track, 3)]:
+        center = ax.get_position().x0 + ax.get_position().width / 2
+        ax.legend(
+            loc="lower center",
+            bbox_to_anchor=(center, 0.015),
+            bbox_transform=fig.transFigure,
+            ncol=columns,
+            frameon=False,
+            handlelength=1.5,
+            columnspacing=0.9,
         )
-        ax.axis("off")
-        angles = np.arange(100) * 2 * np.pi / 100 - np.pi
-        ax.plot(np.cos(angles), np.sin(angles), color=".85")
-        (rates,) = ax.plot([], [], color="#186c99", lw=2, label="HD firing rate")
-        (head,) = ax.plot([], [], "--", color=".35", label="Animal")
-        ax.legend(loc="lower center", fontsize=8)
 
-        def ring(t):
-            length = 0.2 + 0.78 * trace["hd_rates"][t] / trace["hd_rates"][2000:].max()
-            rates.set_data(
-                np.r_[length * np.cos(angles), length[0] * np.cos(angles[0])],
-                np.r_[length * np.sin(angles), length[0] * np.sin(angles[0])],
-            )
-            head.set_data(
-                [0, np.cos(trace["heading"][t])], [0, np.sin(trace["heading"][t])]
-            )
+    def frame(i):
+        cycle_start = i // 100 * 100
+        radius = 0.14 + 0.82 * np.r_[hd_rates[i], hd_rates[i, 0]] / peak
+        profile.set_data(*(unit * radius))
+        head.set_data([0, np.cos(heading[i])], [0, np.sin(heading[i])])
+        history.set_data(*decoded[: cycle_start + 1].T)
+        sweep.set_data(*decoded[cycle_start : i + 1].T)
+        dot.set_data(*decoded[i : i + 1].T)
+        animal.set_data(*xy[i : i + 1].T)
 
-        draw.append(ring)
-        inputs = [(axes[1], trace["xy"], trace["decoded"], "Decoded position")]
-    elif name == "S2":
+    # 5 ms sampling gives 20 frames per theta cycle. Both panels share the frame index.
+    frames = np.r_[np.arange(0, len(xy) - 1, 5), len(xy) - 1]
+    animation = FuncAnimation(fig, frame, frames=frames, cache_frame_data=False)
+    animation.save(out / "video-S1.gif", writer=PillowWriter(fps=25), dpi=105)
+    plt.close(fig)
+
+
+def movie(name, results, out):
+    if name == "S1":
+        with plt.rc_context({"font.size": 8, "axes.titlesize": 8}):
+            exploration_movie(results, out)
+        return
+    fig = plt.figure(figsize=(7.4, 3), layout="constrained")
+    axes = fig.subplots(1, 3 if name == "S2" else 1, squeeze=False)[0]
+    draw = []
+    if name == "S2":
         inputs = []
         for ax, i in zip(axes, [0, 6, 12]):
             t = np.load(results / f"spacing-{i}_seed0/traces.npz")
