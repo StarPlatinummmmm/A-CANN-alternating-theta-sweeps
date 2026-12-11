@@ -1,0 +1,22 @@
+{
+  "rat_q": {
+    "cells": 163,
+    "folds_with_fast_runs": [
+      0,
+      0,
+      0,
+      0,
+      2
+    ]
+  },
+  "rat_r_day2": {
+    "cells": 544,
+    "folds_with_fast_runs": [
+      1,
+      1,
+      1,
+      2,
+      2
+    ]
+  }
+}

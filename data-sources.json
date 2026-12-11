@@ -1,0 +1,51 @@
+[
+  {
+    "dataset": "avn",
+    "name": "DATA r222.zip",
+    "url": "https://ndownloader.figshare.com/files/40535951",
+    "size": 53390298,
+    "md5": "ae29502fedea7ab6274461a0b5e92abf"
+  },
+  {
+    "dataset": "avn",
+    "name": "DATA r448.zip",
+    "url": "https://ndownloader.figshare.com/files/40535999",
+    "size": 296934275,
+    "md5": "ab1d83338c6828f8b65ca11335a82a0b"
+  },
+  {
+    "dataset": "avn",
+    "name": "DATA r449.zip",
+    "url": "https://ndownloader.figshare.com/files/40536038",
+    "size": 293517444,
+    "md5": "51324795e2935dfddaadf38718c2a2d9"
+  },
+  {
+    "dataset": "avn",
+    "name": "DATA r651.zip",
+    "url": "https://ndownloader.figshare.com/files/40536092",
+    "size": 286388688,
+    "md5": "09495833e1067972d8149ff775b0e3f2"
+  },
+  {
+    "dataset": "avn",
+    "name": "DATA r652.zip",
+    "url": "https://ndownloader.figshare.com/files/40536137",
+    "size": 351214982,
+    "md5": "b2203c683f014c798908fbd6552d40a7"
+  },
+  {
+    "dataset": "avn",
+    "name": "DATA r762.zip",
+    "url": "https://ndownloader.figshare.com/files/40536182",
+    "size": 128721621,
+    "md5": "12401e1935eb52e4bb8fd73d6bb7765e"
+  },
+  {
+    "dataset": "gardner",
+    "name": "Toroidal_topology_grid_cell_data.zip",
+    "url": "https://ndownloader.figshare.com/files/35078602",
+    "size": 319902753,
+    "md5": "379bfdca61cd54d5f58cab9d3ba477de"
+  }
+]

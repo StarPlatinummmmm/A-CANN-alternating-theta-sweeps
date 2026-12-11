@@ -1,0 +1,9 @@
+canns==1.5.0
+canns-lib==0.12.0
+brainpy==2.9.0
+jax==0.12.1
+jaxlib==0.12.1
+numpy>=2.2,<3
+scipy>=1.15,<2
+matplotlib>=3.10,<4
+h5py>=3.12,<4

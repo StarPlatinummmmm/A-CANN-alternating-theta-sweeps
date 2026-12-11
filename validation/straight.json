@@ -1,0 +1,23 @@
+{
+  "samples": 3999,
+  "HD_rad": {
+    "mean": 1.8157729755330365e-06,
+    "maximum": 5.6862831115722656e-05
+  },
+  "GC_phase_rad": {
+    "mean": 0.000661301426589489,
+    "maximum": 0.009325504302978516
+  },
+  "paper_deg": {
+    "HD_deg": 17.0,
+    "GC_deg": 24.6
+  },
+  "original_estimator_on_author": {
+    "HD_deg": 20.988588333129883,
+    "GC_deg": 32.63588035690697
+  },
+  "original_estimator_on_canns": {
+    "HD_deg": 20.988590905638635,
+    "GC_deg": 32.64257441075562
+  }
+}
