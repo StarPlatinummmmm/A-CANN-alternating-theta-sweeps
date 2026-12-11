@@ -4,6 +4,8 @@ Reproduction code for *A systems model of alternating theta sweeps via firing ra
 
 ![Head-direction activity and decoded grid-cell position during exploration](examples/video-S1.gif)
 
+[Recomputed figures](examples/figures) · [Grid module movie](examples/video-S2.gif) · [Experimental decoding movie](examples/video-S3.gif) · [Numerical checks against the paper and author code](validation/README.md)
+
 ## Run the straight-track comparison
 
 Python 3.12 or 3.13 with CPU JAX is sufficient. Each coupled run contains 100 HD units and 10,000 grid units. Allow several GB of memory per concurrent simulation, especially for noisy recurrent matrices.
@@ -26,7 +28,7 @@ python reproduce.py experiment
 python reproduce.py figures
 ```
 
-Run all three stages with `python reproduce.py all`. The model stage groups all parameter scans by protocol and seed, including ten independent seeds at each speed and grid spacing. Completed population runs are reused. The experiment stage downloads about 1.7 GB of public recordings, verifies file sizes and MD5 checksums, and fits the AVN and grid-cell data. Give a fresh output directory for an independent experimental reanalysis. The figure stage writes vector PDFs and three GIFs. Each stage accepts `--results PATH`, and the experimental stage also accepts `--data PATH`.
+Run all three stages with `python reproduce.py all`. Population scans are grouped by protocol and seed, including ten seeds per speed and grid spacing. A separate five-speed scan uses the parameters printed in Tables S1–S2, also with ten seeds per speed. Completed population runs are reused. The experiment stage downloads about 1.7 GB of public recordings, verifies file sizes and MD5 checksums, and fits the AVN and grid-cell data. Give a fresh output directory for an independent experimental reanalysis. The figure stage writes vector PDFs and three GIFs. Each stage accepts `--results PATH`, and the experimental stage also accepts `--data PATH`.
 
 | Paper result | Command or input |
 | --- | --- |
@@ -50,4 +52,4 @@ The Yoshida patch-clamp recording in Fig. 1E and the 35-cell dorsoventral regres
 - **Coordinate conventions.** Population protocols use radians on the neural sheet and model units in physical space. In the default straight run the animal moves at 45°. The square model reproduces the authors’ baseline implementation. The hexagonal model uses the triangular-lattice transform for the module-spacing experiment. The experiment decoder reports centimeters.
 - **Estimators.** `cycles.csv` uses one row per complete 100 ms cycle after warm-up. `measurements.py` additionally computes features using smoothed extrema and phase/physical excursions relative to the animal. The regression test evaluates the original straight-run angle estimator on the exact common window.
 - **Readouts.** The figure-specific parameters in the authors’ scripts differ in places from the printed tables. The straight-run test follows the released script. The 1% reference recurrent-noise amplitude for S7 is an explicit reconstruction choice. The three single-cell exemplars use the authors’ adaptation settings. Their separate width comparison uses a zero-adaptation classic control. The model offset scan exploits rotational symmetry to record five preferred directions on a common clock.
-- **Experimental comparison.** The AVN reanalysis fits 106 theta-modulated cells and recovers a positive width–skipping correlation, *r* = 0.403 (*p* = 1.85 × 10⁻⁵). The published values are 0.41 and 1.53 × 10⁻⁵. The S6 analysis uses a spatially binned KDE and a random-walk Poisson smoother, with separate training and test folds. The downloadable module arrays contain 163 and 544 cells for the two rats. The supplement gives 164 and 544. The five fast bouts per rat are seeded selections. [AVN statistics](validation/statistics.json) · [Gardner sessions](validation/gardner.json)
+- **Experimental comparison.** The AVN reanalysis fits 106 theta-modulated cells and recovers a positive width–skipping correlation, *r* = 0.403 (*p* = 1.85 × 10⁻⁵). The published values are 0.41 and 1.53 × 10⁻⁵. The S6 analysis uses a continuous-position Gaussian KDE on 4 cm output bins and a random-walk Poisson smoother, with separate training and test folds. The downloadable module arrays contain 163 and 544 cells for the two rats. The main Methods give the same counts. The supplement caption gives 164 and 544. The five fast bouts per rat are seeded selections. [AVN statistics](validation/statistics.json) · [Gardner sessions](validation/gardner.json)
