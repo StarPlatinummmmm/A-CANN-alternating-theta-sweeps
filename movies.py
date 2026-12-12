@@ -12,10 +12,12 @@ def exploration_movie(results, out):
     """Show every post-warm-up cycle of a gently turning, seed-0 spatial agent."""
     from dataclasses import replace
 
-    from sweeps import BASE, reproduce
+    from sweeps import AUTHOR_STRAIGHT, reproduce
 
-    folder = results / "steady-exploration_seed0"
-    reproduce("steady-exploration", replace(BASE, path="steady-exploration"), 0, folder)
+    # Keep the opening demonstration separate from the shared-baseline trials.
+    condition = replace(AUTHOR_STRAIGHT, path="steady-exploration")
+    folder = results / "movies" / "author-straight" / "steady-exploration_seed0"
+    reproduce("steady-exploration", condition, 0, folder)
     start = 2000
     with np.load(folder / "traces.npz") as trace:
         xy = trace["xy"][start:]

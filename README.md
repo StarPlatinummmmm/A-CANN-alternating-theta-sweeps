@@ -6,7 +6,7 @@ Reproduction code for *A systems model of alternating theta sweeps via firing ra
 
 [Figures](examples/figures/) · [Grid modules](examples/video-S2.gif) · [Experimental decoding](examples/video-S3.gif)
 
-During a straight run, the internal heading swings to either side of the animal’s heading. The decoded grid position follows it, sampling opposite sides of the path on successive theta cycles. The movie follows a simulated agent through 20 cycles of exploration.
+As the simulated animal follows a gently curving path, the internal heading swings from side to side and the decoded grid position sweeps out on alternate sides of the path. The opening movie shows 20 theta cycles using the [authors’ example settings](PARAMETERS.md#opening-movie).
 
 ## Run a straight trajectory
 

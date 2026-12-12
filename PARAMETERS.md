@@ -20,3 +20,7 @@ During coupled straight running the HD theta amplitude is 0.28 × 0.5 = 0.14. Th
 The [HD assay](hd_cells.py) computes tuning and internal direction from incoming rates before each update. The Poisson events for Figs. 5C and 7D use the updated rate of cell 50, one step (1 ms) later. Widths are reported as 4σ in degrees. The phase plots repeat each event 360° higher for display.
 
 [Baseline and per-protocol changes](reference/parameters.json) · [Turning-phase estimator](author_phase.py)
+
+## Opening movie
+
+The README animation uses [`AUTHOR_STRAIGHT`](sweeps.py) on a gently curving exploration path (seed 0). This example uses a square torus, speed gain 1, HD and grid adaptation gains of 12 and 20, and theta coefficients of 0.4 and 0.6. The main experiments retain the shared baseline above.
