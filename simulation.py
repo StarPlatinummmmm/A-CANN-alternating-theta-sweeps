@@ -9,22 +9,47 @@ from canns.models.basic.theta_sweep_model import DirectionCellNetwork, GridCellN
 from canns_lib.spatial import Agent, Environment
 
 
+# Network_models.py, GD_cell.input_by_conjG_new: backward offset and active HD gate.
+HEADING_LAG = 1.2
+HD_WEIGHT_FRACTION = 1 / 3
+THETA_PERIOD_MS = 100
+REFERENCE_STEPS = 4000  # Four seconds at unit speed and a 1 ms step.
+SAMPLE_CLOCK = "pre-step-v1"
+
+
+@dataclass(frozen=True)
+class InputLaw:
+    """Conjunctive and septal conventions varied only by validation controls."""
+    lag: float = HEADING_LAG
+    gate: float = HD_WEIGHT_FRACTION
+    normalize: bool = True
+    duplicate_endpoint: bool = True
+    directional: bool = True
+    hd_theta_scales: bool = True
+    gc_theta_scales: bool = True
+
+
 @dataclass(frozen=True)
 class Condition:
-    speed: float = 1.0  # gain relative to the released straight run
-    hd_adaptation: float = 12.0  # mbar; effective m = mbar * tau / tau_v
-    gc_adaptation: float = 20.0
-    theta_hd: float = 0.4
-    theta_gc: float = 0.6
+    hd_noise: float = 0.05  # HD and GC noise SD from the historical speed protocol.
+    gc_noise: float = 0.5
+    theta_initial_phase: float = 0.0
+    phase_speed_slope: float = 1 / 3  # Gain on w0 in the historical speed protocol.
+    fixed_travel_distance: bool = False
+    speed: float = 0.5  # gain relative to the released straight run
+    hd_adaptation: float = 15.0  # mbar; effective m = mbar * tau / tau_v
+    gc_adaptation: float = 10.0
+    theta_hd: float = 0.28
+    theta_gc: float = 0.5
     phase_offset: float = 1 / 9
     ratio: float = 1.0  # inverse grid spacing in model coordinates
     hd_connection_noise: float = 0.0
     gc_connection_noise: float = 0.0
     gc_input_base: float = 3.0
-    gc_input_slope: float = 2.0
+    gc_input_slope: float = 1.0
     path: str = "straight"
     turn_rate: float = -90.0  # degrees per second
-    geometry: str = "square"
+    geometry: str = "hex"
 
 
 def trajectory(condition, steps, seed):
@@ -92,17 +117,34 @@ class PaperHD(DirectionCellNetwork):
         )
 
 
+def make_hd_ring(condition):
+    # Convert the source's ring kernel denominator 2*pi*a^2 to CANNs' sqrt(2*pi)*a.
+    return PaperHD(
+        num=100,
+        tau=10,
+        tau_v=100,
+        a=0.4,
+        A=3,
+        k=0.2,
+        J0=0.8 / (np.sqrt(2 * np.pi) * 0.4),
+        adaptation_strength=condition.hd_adaptation,
+        noise_strength=condition.hd_noise,
+        conn_noise=condition.hd_connection_noise,
+    )
+
+
 class PaperGrid(GridCellNetwork):
     """Specialize the paper's phase coordinates and conjunctive input, retaining CANNs integration."""
 
-    def __init__(self, condition):
+    def __init__(self, condition, law=InputLaw()):
+        self.law = law
         self.square = condition.geometry == "square"
         super().__init__(
             num_dc=100,
             num_gc_x=100,
             tau=10,
             tau_v=100,
-            noise_strength=0.1,
+            noise_strength=condition.gc_noise,
             conn_noise=condition.gc_connection_noise,
             k=1,
             adaptation_strength=condition.gc_adaptation,
@@ -113,10 +155,10 @@ class PaperGrid(GridCellNetwork):
             mapping_ratio=condition.ratio,
             phase_offset=condition.phase_offset,
         )
-        directions = bm.linspace(-bm.pi, bm.pi, self.num_dc)
-        self.offsets = (
-            bm.stack((bm.cos(directions), bm.sin(directions))) * self.phase_offset
-        )
+        directions = bm.linspace(-bm.pi, bm.pi, self.num_dc, endpoint=law.duplicate_endpoint)
+        self.unit_offsets = bm.stack((bm.cos(directions), bm.sin(directions)))
+        self.offset_speed_slope = condition.phase_speed_slope
+        self.speed_gain = bm.Variable(bm.asarray(1.0))
         self.forward = bm.Variable(bm.zeros(2))
 
         # The noiseless square-torus matrix is block circulant. Its first column
@@ -158,14 +200,14 @@ class PaperGrid(GridCellNetwork):
         return (self.coor_transform_inv @ points.T).T * spacing
 
     def calculate_input_from_conjgc(self, position, rates, modulation):
-        shifted = (
-            position[:, None]
-            + self.offsets
-            - 1.2 * self.phase_offset * self.forward[:, None]
-        )
-        phases = self.position2phase(shifted)
-        weights = bm.where(rates > bm.max(rates) / 3, rates, 0)
-        weights = weights / bm.maximum(weights.sum(), 1e-30)
+        shifted = position[:, None] * self.mapping_ratio + self.phase_offset * (
+            1 + self.offset_speed_slope * self.speed_gain.value
+        ) * ((self.unit_offsets if self.law.directional else bm.zeros_like(self.unit_offsets)) - self.law.lag * self.forward[:, None])
+        # Eq. 9 adds w to phase. Map only the animal position through the spacing ratio.
+        phases = (self.coor_transform @ shifted + bm.pi) % (2 * bm.pi) - bm.pi
+        weights = bm.where(rates > bm.max(rates) * self.law.gate, rates, 0)
+        if self.law.normalize:
+            weights = weights / bm.maximum(weights.sum(), 1e-30)
         # The square-torus Gaussian factors exactly into independent x and y kernels.
         if self.square:
             bins = self.x_grid[: self.num_gc_1side]
@@ -183,48 +225,61 @@ class PaperGrid(GridCellNetwork):
         return self.A * modulation * drive
 
 
-def run(condition, steps=4000, seed=0):
+def run(condition, steps=None, seed=0, *, record_grid=False, law=InputLaw(), motion=None):
+    """Optionally retain full grid rates for short decoder regression runs."""
+    if steps is None:
+        steps = (
+            int(REFERENCE_STEPS / condition.speed)
+            if condition.fixed_travel_distance
+            else REFERENCE_STEPS
+        )
     bm.set_dt(1.0)
     np.random.seed(seed)
     bm.random.seed(seed)
-    xy, heading, gain = trajectory(condition, steps, seed)
-    grid = PaperGrid(condition)
-    # Convert the source's ring kernel denominator 2*pi*a^2 to CANNs' sqrt(2*pi)*a.
-    hd = PaperHD(
-        num=100,
-        tau=10,
-        tau_v=100,
-        a=0.4,
-        A=3,
-        k=0.2,
-        J0=0.8 / (np.sqrt(2 * np.pi) * 0.4),
-        adaptation_strength=condition.hd_adaptation,
-        noise_strength=0.01,
-        conn_noise=condition.hd_connection_noise,
-    )
+    if motion is None:
+        xy, heading, gain = trajectory(condition, steps, seed)
+    else:
+        xy, heading, gain = map(np.asarray, motion)
+        if xy.shape != (steps, 2) or heading.shape != (steps,) or gain.shape != (steps,):
+            raise ValueError("Behavior requires aligned 1-ms positions, headings and speed gains")
+        if not all(np.isfinite(x).all() for x in (xy, heading, gain)) or np.any(gain < 0):
+            raise ValueError("Replay kinematics must be finite and speed nonnegative")
+    grid = PaperGrid(condition, law)
+    hd = make_hd_ring(condition)
 
     def step(i, pos, angle, speed):
-        theta = bm.cos(2 * bm.pi * (i % 100) / 100 + bm.pi / 2)
-        hd.step_run(i, angle, 1 + condition.theta_hd * speed * theta)
+        # CANNs decodes the incoming population. Keep those same rates for export;
+        # the grid still receives the updated HD signal in the released coupling order.
+        hd_before, grid_before = hd.r.value, grid.r.value
+        theta = bm.cos(
+            2 * bm.pi * (i % THETA_PERIOD_MS) / THETA_PERIOD_MS
+            + condition.theta_initial_phase
+        )
+        hd.step_run(i, angle, 1 + condition.theta_hd * (speed if law.hd_theta_scales else 1.) * theta)
+        grid.speed_gain.value = speed
         grid.forward.value = bm.stack((bm.cos(angle), bm.sin(angle)))
-        # Gain of shifted position input varies with speed (Eq. 10); 3 + 2v = 5 at baseline.
+        # Eq. 10 specifies the speed-dependent input amplitude; grid.A supplies the native scale.
         gc_gain = (
-            (1 + condition.theta_gc * speed * theta)
+            (1 + condition.theta_gc * (speed if law.gc_theta_scales else 1.) * theta)
             * (condition.gc_input_base + condition.gc_input_slope * speed)
-            / 5
+            / grid.A
         )
         grid.step_run(i, pos, hd.r.value, gc_gain)
-        return (
+        readouts = (
             hd.center.value[0],
             grid.center_position.value,
             grid.center_phase.value,
-            hd.r.value,
-            grid.r.value.max(),
-            grid.r.value[::2500],
+            hd_before,
+            grid_before.max(),
+            grid_before[::2500],
         )
+
+        return (*readouts, grid_before) if record_grid else readouts
 
     signals = bm.for_loop(step, (np.arange(steps), xy, heading, gain))
     names = ["internal_hd", "decoded", "phase", "hd_rates", "gc_peak", "gc_examples"]
+    if record_grid:
+        names.append("grid_rates")
     result = dict(zip(names, map(np.asarray, signals)))
     if any(not np.isfinite(a).all() for a in result.values()):
         raise ArithmeticError("Non-finite model readout")

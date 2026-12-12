@@ -1,0 +1,666 @@
+{
+  "baseline": {
+    "hd_noise": 0.05,
+    "gc_noise": 0.5,
+    "theta_initial_phase": 0.0,
+    "phase_speed_slope": 0.3333333333333333,
+    "fixed_travel_distance": false,
+    "speed": 0.5,
+    "hd_adaptation": 15.0,
+    "gc_adaptation": 10.0,
+    "theta_hd": 0.28,
+    "theta_gc": 0.5,
+    "phase_offset": 0.1111111111111111,
+    "ratio": 1.0,
+    "hd_connection_noise": 0.0,
+    "gc_connection_noise": 0.0,
+    "gc_input_base": 3.0,
+    "gc_input_slope": 1.0,
+    "path": "straight",
+    "turn_rate": -90.0,
+    "geometry": "hex"
+  },
+  "changes": {
+    "straight": {},
+    "author-straight": {
+      "hd_noise": 0.01,
+      "gc_noise": 0.1,
+      "theta_initial_phase": 1.5707963267948966,
+      "phase_speed_slope": 0.0,
+      "speed": 1.0,
+      "hd_adaptation": 12.0,
+      "gc_adaptation": 20.0,
+      "theta_hd": 0.4,
+      "theta_gc": 0.6,
+      "gc_input_slope": 2.0,
+      "geometry": "square"
+    },
+    "author-speed": {
+      "fixed_travel_distance": true,
+      "speed": 1.0,
+      "hd_adaptation": 12.0,
+      "theta_hd": 0.4,
+      "geometry": "square"
+    },
+    "table-baseline": {
+      "hd_noise": 0.01,
+      "gc_noise": 0.1,
+      "theta_initial_phase": 1.5707963267948966,
+      "phase_speed_slope": 0.0,
+      "speed": 1.0,
+      "hd_adaptation": 12.0,
+      "theta_hd": 0.8,
+      "theta_gc": 1.0,
+      "gc_input_slope": 2.0,
+      "geometry": "square"
+    },
+    "table-speed-0": {
+      "hd_noise": 0.01,
+      "gc_noise": 0.1,
+      "theta_initial_phase": 1.5707963267948966,
+      "phase_speed_slope": 0.0,
+      "speed": 0.1,
+      "hd_adaptation": 12.0,
+      "theta_hd": 0.8,
+      "theta_gc": 1.0,
+      "gc_input_slope": 2.0,
+      "geometry": "square"
+    },
+    "table-speed-1": {
+      "hd_noise": 0.01,
+      "gc_noise": 0.1,
+      "theta_initial_phase": 1.5707963267948966,
+      "phase_speed_slope": 0.0,
+      "speed": 0.325,
+      "hd_adaptation": 12.0,
+      "theta_hd": 0.8,
+      "theta_gc": 1.0,
+      "gc_input_slope": 2.0,
+      "geometry": "square"
+    },
+    "table-speed-2": {
+      "hd_noise": 0.01,
+      "gc_noise": 0.1,
+      "theta_initial_phase": 1.5707963267948966,
+      "phase_speed_slope": 0.0,
+      "speed": 0.55,
+      "hd_adaptation": 12.0,
+      "theta_hd": 0.8,
+      "theta_gc": 1.0,
+      "gc_input_slope": 2.0,
+      "geometry": "square"
+    },
+    "table-speed-3": {
+      "hd_noise": 0.01,
+      "gc_noise": 0.1,
+      "theta_initial_phase": 1.5707963267948966,
+      "phase_speed_slope": 0.0,
+      "speed": 0.775,
+      "hd_adaptation": 12.0,
+      "theta_hd": 0.8,
+      "theta_gc": 1.0,
+      "gc_input_slope": 2.0,
+      "geometry": "square"
+    },
+    "table-speed-4": {
+      "hd_noise": 0.01,
+      "gc_noise": 0.1,
+      "theta_initial_phase": 1.5707963267948966,
+      "phase_speed_slope": 0.0,
+      "speed": 1.0,
+      "hd_adaptation": 12.0,
+      "theta_hd": 0.8,
+      "theta_gc": 1.0,
+      "gc_input_slope": 2.0,
+      "geometry": "square"
+    },
+    "random": {
+      "path": "random"
+    },
+    "turn": {
+      "path": "turn"
+    },
+    "v": {
+      "path": "v"
+    },
+    "u": {
+      "path": "u"
+    },
+    "circle": {
+      "path": "circle"
+    },
+    "accelerate": {
+      "path": "accelerate"
+    },
+    "decelerate": {
+      "path": "decelerate"
+    },
+    "turn-rate--180": {
+      "path": "turn",
+      "turn_rate": -180
+    },
+    "turn-rate--90": {
+      "path": "turn"
+    },
+    "turn-rate--45": {
+      "path": "turn",
+      "turn_rate": -45
+    },
+    "turn-rate-0": {
+      "path": "turn",
+      "turn_rate": 0
+    },
+    "turn-rate-45": {
+      "path": "turn",
+      "turn_rate": 45
+    },
+    "turn-rate-90": {
+      "path": "turn",
+      "turn_rate": 90
+    },
+    "turn-rate-180": {
+      "path": "turn",
+      "turn_rate": 180
+    },
+    "speed-0": {
+      "fixed_travel_distance": true,
+      "speed": 0.3
+    },
+    "speed-1": {
+      "fixed_travel_distance": true,
+      "speed": 0.43333333333333335
+    },
+    "speed-2": {
+      "fixed_travel_distance": true,
+      "speed": 0.5666666666666667
+    },
+    "speed-3": {
+      "fixed_travel_distance": true,
+      "speed": 0.7
+    },
+    "speed-4": {
+      "fixed_travel_distance": true,
+      "speed": 0.8333333333333333
+    },
+    "speed-5": {
+      "fixed_travel_distance": true,
+      "speed": 0.9666666666666666
+    },
+    "speed-6": {
+      "fixed_travel_distance": true,
+      "speed": 1.1
+    },
+    "speed-7": {
+      "fixed_travel_distance": true,
+      "speed": 1.2333333333333334
+    },
+    "speed-8": {
+      "fixed_travel_distance": true,
+      "speed": 1.3666666666666667
+    },
+    "speed-9": {
+      "fixed_travel_distance": true,
+      "speed": 1.5
+    },
+    "spacing-0": {
+      "ratio": 3.3333333333333335
+    },
+    "spacing-1": {
+      "ratio": 2.5
+    },
+    "spacing-2": {
+      "ratio": 2.0
+    },
+    "spacing-3": {
+      "ratio": 1.6666666666666667
+    },
+    "spacing-4": {
+      "ratio": 1.4285714285714286
+    },
+    "spacing-5": {
+      "ratio": 1.25
+    },
+    "spacing-6": {
+      "ratio": 1.1111111111111112
+    },
+    "spacing-7": {},
+    "spacing-8": {
+      "ratio": 0.9090909090909092
+    },
+    "spacing-9": {
+      "ratio": 0.8333333333333334
+    },
+    "spacing-10": {
+      "ratio": 0.7692307692307694
+    },
+    "spacing-11": {
+      "ratio": 0.7142857142857143
+    },
+    "spacing-12": {
+      "ratio": 0.6666666666666666
+    },
+    "hd_adaptation-0": {
+      "hd_adaptation": 7.0
+    },
+    "hd_adaptation-1": {
+      "hd_adaptation": 7.916666666666667
+    },
+    "hd_adaptation-2": {
+      "hd_adaptation": 8.833333333333334
+    },
+    "hd_adaptation-3": {
+      "hd_adaptation": 9.75
+    },
+    "hd_adaptation-4": {
+      "hd_adaptation": 10.666666666666666
+    },
+    "hd_adaptation-5": {
+      "hd_adaptation": 11.583333333333332
+    },
+    "hd_adaptation-6": {
+      "hd_adaptation": 12.5
+    },
+    "hd_adaptation-7": {
+      "hd_adaptation": 13.416666666666666
+    },
+    "hd_adaptation-8": {
+      "hd_adaptation": 14.333333333333332
+    },
+    "hd_adaptation-9": {
+      "hd_adaptation": 15.25
+    },
+    "hd_adaptation-10": {
+      "hd_adaptation": 16.166666666666664
+    },
+    "hd_adaptation-11": {
+      "hd_adaptation": 17.083333333333332
+    },
+    "hd_adaptation-12": {
+      "hd_adaptation": 18.0
+    },
+    "gc_adaptation-0": {
+      "gc_adaptation": 7.0
+    },
+    "gc_adaptation-1": {
+      "gc_adaptation": 7.916666666666667
+    },
+    "gc_adaptation-2": {
+      "gc_adaptation": 8.833333333333334
+    },
+    "gc_adaptation-3": {
+      "gc_adaptation": 9.75
+    },
+    "gc_adaptation-4": {
+      "gc_adaptation": 10.666666666666666
+    },
+    "gc_adaptation-5": {
+      "gc_adaptation": 11.583333333333332
+    },
+    "gc_adaptation-6": {
+      "gc_adaptation": 12.5
+    },
+    "gc_adaptation-7": {
+      "gc_adaptation": 13.416666666666666
+    },
+    "gc_adaptation-8": {
+      "gc_adaptation": 14.333333333333332
+    },
+    "gc_adaptation-9": {
+      "gc_adaptation": 15.25
+    },
+    "gc_adaptation-10": {
+      "gc_adaptation": 16.166666666666664
+    },
+    "gc_adaptation-11": {
+      "gc_adaptation": 17.083333333333332
+    },
+    "gc_adaptation-12": {
+      "gc_adaptation": 18.0
+    },
+    "module-dorsal": {
+      "gc_adaptation": 7.0,
+      "ratio": 2.0
+    },
+    "module-middle": {
+      "gc_adaptation": 12.5
+    },
+    "module-ventral": {
+      "gc_adaptation": 18.0,
+      "ratio": 0.6666666666666666
+    },
+    "adaptation-off": {
+      "hd_adaptation": 0,
+      "gc_adaptation": 0
+    },
+    "smooth": {
+      "theta_hd": 0.0,
+      "theta_gc": 0.0
+    },
+    "strong": {
+      "gc_adaptation": 20,
+      "theta_hd": 0.0,
+      "theta_gc": 0.0
+    },
+    "low-on-10": {
+      "speed": 0.1
+    },
+    "low-off-10": {
+      "speed": 0.1,
+      "theta_hd": 0.0,
+      "theta_gc": 0.0
+    },
+    "low-on-18": {
+      "speed": 0.1,
+      "gc_adaptation": 18
+    },
+    "low-off-18": {
+      "speed": 0.1,
+      "gc_adaptation": 18,
+      "theta_hd": 0.0,
+      "theta_gc": 0.0
+    },
+    "low-on-20": {
+      "speed": 0.1,
+      "gc_adaptation": 20
+    },
+    "low-off-20": {
+      "speed": 0.1,
+      "gc_adaptation": 20,
+      "theta_hd": 0.0,
+      "theta_gc": 0.0
+    },
+    "low-on-35": {
+      "speed": 0.1,
+      "gc_adaptation": 35
+    },
+    "low-off-35": {
+      "speed": 0.1,
+      "gc_adaptation": 35,
+      "theta_hd": 0.0,
+      "theta_gc": 0.0
+    },
+    "low-on-45": {
+      "speed": 0.1,
+      "gc_adaptation": 45
+    },
+    "low-off-45": {
+      "speed": 0.1,
+      "gc_adaptation": 45,
+      "theta_hd": 0.0,
+      "theta_gc": 0.0
+    },
+    "sensitivity-hd_adaptation-0": {
+      "hd_adaptation": 1.5
+    },
+    "sensitivity-hd_adaptation-1": {
+      "hd_adaptation": 4.3500000000000005
+    },
+    "sensitivity-hd_adaptation-2": {
+      "hd_adaptation": 7.199999999999999
+    },
+    "sensitivity-hd_adaptation-3": {
+      "hd_adaptation": 10.05
+    },
+    "sensitivity-hd_adaptation-4": {
+      "hd_adaptation": 12.9
+    },
+    "sensitivity-hd_adaptation-5": {
+      "hd_adaptation": 15.75
+    },
+    "sensitivity-hd_adaptation-6": {
+      "hd_adaptation": 18.6
+    },
+    "sensitivity-hd_adaptation-7": {
+      "hd_adaptation": 21.450000000000003
+    },
+    "sensitivity-hd_adaptation-8": {
+      "hd_adaptation": 24.3
+    },
+    "sensitivity-hd_adaptation-9": {
+      "hd_adaptation": 27.150000000000002
+    },
+    "sensitivity-hd_adaptation-10": {
+      "hd_adaptation": 30.0
+    },
+    "sensitivity-gc_adaptation-0": {
+      "gc_adaptation": 1.0
+    },
+    "sensitivity-gc_adaptation-1": {
+      "gc_adaptation": 2.9000000000000004
+    },
+    "sensitivity-gc_adaptation-2": {
+      "gc_adaptation": 4.8
+    },
+    "sensitivity-gc_adaptation-3": {
+      "gc_adaptation": 6.7
+    },
+    "sensitivity-gc_adaptation-4": {
+      "gc_adaptation": 8.6
+    },
+    "sensitivity-gc_adaptation-5": {
+      "gc_adaptation": 10.5
+    },
+    "sensitivity-gc_adaptation-6": {
+      "gc_adaptation": 12.400000000000002
+    },
+    "sensitivity-gc_adaptation-7": {
+      "gc_adaptation": 14.3
+    },
+    "sensitivity-gc_adaptation-8": {
+      "gc_adaptation": 16.200000000000003
+    },
+    "sensitivity-gc_adaptation-9": {
+      "gc_adaptation": 18.1
+    },
+    "sensitivity-gc_adaptation-10": {
+      "gc_adaptation": 20.0
+    },
+    "sensitivity-theta_hd-0": {
+      "theta_hd": 0.028000000000000004
+    },
+    "sensitivity-theta_hd-1": {
+      "theta_hd": 0.08120000000000002
+    },
+    "sensitivity-theta_hd-2": {
+      "theta_hd": 0.13440000000000002
+    },
+    "sensitivity-theta_hd-3": {
+      "theta_hd": 0.18760000000000002
+    },
+    "sensitivity-theta_hd-4": {
+      "theta_hd": 0.24080000000000001
+    },
+    "sensitivity-theta_hd-5": {
+      "theta_hd": 0.29400000000000004
+    },
+    "sensitivity-theta_hd-6": {
+      "theta_hd": 0.3472000000000001
+    },
+    "sensitivity-theta_hd-7": {
+      "theta_hd": 0.4004000000000001
+    },
+    "sensitivity-theta_hd-8": {
+      "theta_hd": 0.45360000000000006
+    },
+    "sensitivity-theta_hd-9": {
+      "theta_hd": 0.5068
+    },
+    "sensitivity-theta_hd-10": {
+      "theta_hd": 0.56
+    },
+    "sensitivity-theta_gc-0": {
+      "theta_gc": 0.05
+    },
+    "sensitivity-theta_gc-1": {
+      "theta_gc": 0.14500000000000002
+    },
+    "sensitivity-theta_gc-2": {
+      "theta_gc": 0.24
+    },
+    "sensitivity-theta_gc-3": {
+      "theta_gc": 0.335
+    },
+    "sensitivity-theta_gc-4": {
+      "theta_gc": 0.43
+    },
+    "sensitivity-theta_gc-5": {
+      "theta_gc": 0.525
+    },
+    "sensitivity-theta_gc-6": {
+      "theta_gc": 0.6200000000000001
+    },
+    "sensitivity-theta_gc-7": {
+      "theta_gc": 0.7150000000000001
+    },
+    "sensitivity-theta_gc-8": {
+      "theta_gc": 0.81
+    },
+    "sensitivity-theta_gc-9": {
+      "theta_gc": 0.905
+    },
+    "sensitivity-theta_gc-10": {
+      "theta_gc": 1.0
+    },
+    "sensitivity-speed-0": {
+      "speed": 0.05
+    },
+    "sensitivity-speed-1": {
+      "speed": 0.14500000000000002
+    },
+    "sensitivity-speed-2": {
+      "speed": 0.24
+    },
+    "sensitivity-speed-3": {
+      "speed": 0.335
+    },
+    "sensitivity-speed-4": {
+      "speed": 0.43
+    },
+    "sensitivity-speed-5": {
+      "speed": 0.525
+    },
+    "sensitivity-speed-6": {
+      "speed": 0.6200000000000001
+    },
+    "sensitivity-speed-7": {
+      "speed": 0.7150000000000001
+    },
+    "sensitivity-speed-8": {
+      "speed": 0.81
+    },
+    "sensitivity-speed-9": {
+      "speed": 0.905
+    },
+    "sensitivity-speed-10": {
+      "speed": 1.0
+    },
+    "sensitivity-phase_offset-0": {
+      "phase_offset": 0.011111111111111112
+    },
+    "sensitivity-phase_offset-1": {
+      "phase_offset": 0.03222222222222222
+    },
+    "sensitivity-phase_offset-2": {
+      "phase_offset": 0.05333333333333333
+    },
+    "sensitivity-phase_offset-3": {
+      "phase_offset": 0.07444444444444444
+    },
+    "sensitivity-phase_offset-4": {
+      "phase_offset": 0.09555555555555555
+    },
+    "sensitivity-phase_offset-5": {
+      "phase_offset": 0.11666666666666667
+    },
+    "sensitivity-phase_offset-6": {
+      "phase_offset": 0.1377777777777778
+    },
+    "sensitivity-phase_offset-7": {
+      "phase_offset": 0.15888888888888889
+    },
+    "sensitivity-phase_offset-8": {
+      "phase_offset": 0.18
+    },
+    "sensitivity-phase_offset-9": {
+      "phase_offset": 0.2011111111111111
+    },
+    "sensitivity-phase_offset-10": {
+      "phase_offset": 0.2222222222222222
+    },
+    "sensitivity-hd_connection_noise-0": {
+      "hd_connection_noise": 0.0007957747154594768
+    },
+    "sensitivity-hd_connection_noise-1": {
+      "hd_connection_noise": 0.0023077466748324827
+    },
+    "sensitivity-hd_connection_noise-2": {
+      "hd_connection_noise": 0.003819718634205488
+    },
+    "sensitivity-hd_connection_noise-3": {
+      "hd_connection_noise": 0.0053316905935784946
+    },
+    "sensitivity-hd_connection_noise-4": {
+      "hd_connection_noise": 0.006843662552951499
+    },
+    "sensitivity-hd_connection_noise-5": {
+      "hd_connection_noise": 0.008355634512324506
+    },
+    "sensitivity-hd_connection_noise-6": {
+      "hd_connection_noise": 0.009867606471697512
+    },
+    "sensitivity-hd_connection_noise-7": {
+      "hd_connection_noise": 0.011379578431070517
+    },
+    "sensitivity-hd_connection_noise-8": {
+      "hd_connection_noise": 0.012891550390443523
+    },
+    "sensitivity-hd_connection_noise-9": {
+      "hd_connection_noise": 0.014403522349816528
+    },
+    "sensitivity-hd_connection_noise-10": {
+      "hd_connection_noise": 0.015915494309189534
+    },
+    "sensitivity-gc_connection_noise-0": {
+      "gc_connection_noise": 2.4933892525089547e-06
+    },
+    "sensitivity-gc_connection_noise-1": {
+      "gc_connection_noise": 7.230828832275969e-06
+    },
+    "sensitivity-gc_connection_noise-2": {
+      "gc_connection_noise": 1.1968268412042981e-05
+    },
+    "sensitivity-gc_connection_noise-3": {
+      "gc_connection_noise": 1.6705707991809995e-05
+    },
+    "sensitivity-gc_connection_noise-4": {
+      "gc_connection_noise": 2.1443147571577006e-05
+    },
+    "sensitivity-gc_connection_noise-5": {
+      "gc_connection_noise": 2.618058715134402e-05
+    },
+    "sensitivity-gc_connection_noise-6": {
+      "gc_connection_noise": 3.091802673111104e-05
+    },
+    "sensitivity-gc_connection_noise-7": {
+      "gc_connection_noise": 3.565546631087805e-05
+    },
+    "sensitivity-gc_connection_noise-8": {
+      "gc_connection_noise": 4.0392905890645066e-05
+    },
+    "sensitivity-gc_connection_noise-9": {
+      "gc_connection_noise": 4.5130345470412074e-05
+    },
+    "sensitivity-gc_connection_noise-10": {
+      "gc_connection_noise": 4.986778505017909e-05
+    }
+  },
+  "input_law": {
+    "lag": 1.2,
+    "gate": 0.3333333333333333,
+    "normalize": true,
+    "duplicate_endpoint": true,
+    "directional": true,
+    "hd_theta_scales": true,
+    "gc_theta_scales": true
+  }
+}

@@ -8,7 +8,7 @@ import numpy as np
 from scipy.ndimage import gaussian_filter1d
 from scipy.signal import find_peaks
 
-REFERENCE = Path(__file__).parent / "validation/author-straight-seed0.npz"
+REFERENCE = Path(__file__).parent / "reference/author-straight-seed0.npz"
 
 
 def discrepancy(a, b):
@@ -42,7 +42,14 @@ def compare(current, reference):
                 "GC_deg": float(np.degrees(abs(g).mean())),
             }
 
+        rates = new["hd_rates"]
+        angles_hd = np.linspace(-np.pi, np.pi, rates.shape[1], endpoint=False)
+        reconstructed = np.angle(rates @ np.exp(1j * angles_hd))
+        same_frame = discrepancy(new["internal_hd"][1:], reconstructed[1:])
+        if same_frame["maximum"] > 1e-4:
+            raise AssertionError(f"HD rates and decoded centers disagree: {same_frame}")
         report = {
+            "HD_same_frame_rad": same_frame,
             "samples": n,
             "HD_rad": discrepancy(new["internal_hd"][:n], old["center_HD"].ravel()),
             "GC_phase_rad": discrepancy(new["phase"][:n], old["center_grid"]),
@@ -58,9 +65,66 @@ def compare(current, reference):
         return report
 
 
+def check_grid_clock(condition):
+    """Re-decode two theta periods from all grid rates on the configured torus."""
+    from simulation import THETA_PERIOD_MS, run
+
+    trial = run(condition, steps=2 * THETA_PERIOD_MS, record_grid=True)
+    rates = trial["grid_rates"]
+    maxima = rates.max(axis=1)
+    np.testing.assert_array_equal(maxima, trial["gc_peak"])
+    # get_unique_activity_bump retains cells above 10% of each frame's peak.
+    active = np.where(rates > 0.1 * maxima[:, None], rates, 0)
+    side = int(np.sqrt(rates.shape[1]))
+    bins = np.linspace(-np.pi, np.pi, side, endpoint=False)
+    grid = np.stack(np.meshgrid(bins, bins), axis=-1).reshape(-1, 2)
+    phase = np.angle(active @ np.exp(1j * grid))
+    basis = (
+        np.eye(2)
+        if condition.geometry == "square"
+        else np.array([[1, 0.5], [0, np.sqrt(3) / 2]])
+    )
+    target_phase = trial["xy"] @ np.linalg.inv(basis).T * condition.ratio
+    nearest_period = np.rint((target_phase - phase) / (2 * np.pi))
+    # On an oblique lattice the nearest physical image may occupy a neighboring tile.
+    neighbors = np.stack(np.meshgrid([-1, 0, 1], [-1, 0, 1]), axis=-1).reshape(-1, 2)
+    images = phase[:, None, :] + 2 * np.pi * (nearest_period[:, None, :] + neighbors)
+    candidates = images @ basis.T / condition.ratio
+    closest = np.linalg.norm(candidates - trial["xy"][:, None, :], axis=-1).argmin(
+        axis=1
+    )
+    location = candidates[np.arange(len(rates)), closest]
+    # The all-zero initial frame has no unique nearest population center.
+    valid = maxima > 0
+    phase_error = discrepancy(phase[valid], trial["phase"][valid])
+    position_error = float(np.max(np.abs(location[valid] - trial["decoded"][valid])))
+    if max(phase_error["maximum"], position_error) > 1e-4:
+        raise AssertionError((phase_error, position_error))
+    return dict(
+        frames=len(rates),
+        active_frames=int(valid.sum()),
+        phase_max_rad=phase_error["maximum"],
+        position_max=position_error,
+        peak_rate_max_error=0.0,
+    )
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("traces", type=Path)
+    p.add_argument(
+        "traces",
+        type=Path,
+        nargs="?",
+        default=Path("results/author-straight_seed0/traces.npz"),
+        help="Archived-parameter author-straight trajectory for regression",
+    )
     p.add_argument("--reference", type=Path, default=REFERENCE)
     args = p.parse_args()
-    print(json.dumps(compare(args.traces, args.reference), indent=2))
+    from sweeps import BASE, AUTHOR_STRAIGHT
+
+    report = compare(args.traces, args.reference)
+    report["GC_same_frame"] = {
+        "shared": check_grid_clock(BASE),
+        "author": check_grid_clock(AUTHOR_STRAIGHT),
+    }
+    print(json.dumps(report, indent=2))

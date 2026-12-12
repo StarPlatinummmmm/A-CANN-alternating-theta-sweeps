@@ -1,0 +1,30 @@
+{
+  "author-straight": {
+    "angle_deg": 21.657643050599244,
+    "active_half_rms_deg": 20.895377727612058,
+    "weak_half_rms_deg": 16.928120045831307,
+    "peak_rate_min": 0.27880170941352844,
+    "peak_rate_max": 0.3431053161621094
+  },
+  "table-baseline": {
+    "angle_deg": 0.005299056927373419,
+    "active_half_rms_deg": 0.010591452545702545,
+    "weak_half_rms_deg": 107.87772326797415,
+    "peak_rate_min": 6.280366051214514e-06,
+    "peak_rate_max": 0.30917710065841675
+  },
+  "table-hd04": {
+    "angle_deg": 21.657643050599244,
+    "active_half_rms_deg": 20.895377727612058,
+    "weak_half_rms_deg": 16.928120045831307,
+    "peak_rate_min": 0.27880170941352844,
+    "peak_rate_max": 0.3431053161621094
+  },
+  "author-hd08": {
+    "angle_deg": 0.005299056927373419,
+    "active_half_rms_deg": 0.010591452545702545,
+    "weak_half_rms_deg": 107.87772326797415,
+    "peak_rate_min": 6.280366051214514e-06,
+    "peak_rate_max": 0.30917710065841675
+  }
+}

@@ -1,11 +1,15 @@
 {
+  "HD_same_frame_rad": {
+    "mean": 5.636934455696085e-08,
+    "maximum": 2.6935948305162327e-07
+  },
   "samples": 3999,
   "HD_rad": {
     "mean": 1.8157729755330365e-06,
     "maximum": 5.6862831115722656e-05
   },
   "GC_phase_rad": {
-    "mean": 0.000661301426589489,
+    "mean": 0.000661358586512506,
     "maximum": 0.009325504302978516
   },
   "paper_deg": {
@@ -17,7 +21,23 @@
     "GC_deg": 32.63588035690697
   },
   "original_estimator_on_canns": {
-    "HD_deg": 20.988590905638635,
-    "GC_deg": 32.64257441075562
+    "HD_deg": 21.657550514113947,
+    "GC_deg": 32.64257535861318
+  },
+  "GC_same_frame": {
+    "shared": {
+      "frames": 200,
+      "active_frames": 199,
+      "phase_max_rad": 2.2407115496392294e-07,
+      "position_max": 6.206876443926035e-07,
+      "peak_rate_max_error": 0.0
+    },
+    "author": {
+      "frames": 200,
+      "active_frames": 199,
+      "phase_max_rad": 2.477671796619063e-07,
+      "position_max": 2.524698183847818e-07,
+      "peak_rate_max_error": 0.0
+    }
   }
 }

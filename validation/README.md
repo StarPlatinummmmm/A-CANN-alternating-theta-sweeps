@@ -1,26 +1,11 @@
-# Numerical checks
+# Summary tables
 
-The straight-run reference contains decoded positions, headings, and angle summaries from the original authors’ executable simulation at seed 0. The script allocates four seconds of activity at 1 ms resolution and retains 3,999 common frames after floating-point truncation. `validate.py` compares the HD and grid coordinates modulo 2π. The archived `center_grid` array contains square-torus coordinates for this run. [Original entry point](https://github.com/ZilongJi/GridCellThetaSweeps/blob/cc5f629c4dd0ff25cd345e6c973cbb4f40ce3f6f/GridcellSweeps_basic.py) · [Original network equations](https://github.com/ZilongJi/GridCellThetaSweeps/blob/cc5f629c4dd0ff25cd345e6c973cbb4f40ce3f6f/Network_models.py)
-
-The original angle measurement smooths the forward GC projection and samples position at projection peaks. It measures HD offset at peaks of population firing. This gives 20.989° for HD and 32.636° for GC in the archived run. Applying the same procedure to the CANNs model gives 20.989° and 32.643°. The published straight-run means were 17.0° and 24.6°. The one-run comparison establishes agreement between implementations under the archived conditions. [Measured differences](straight.json) · [Paper](https://doi.org/10.1016/j.cub.2024.08.059)
-
-For Fig. 5D, each ring neuron has its own circular Gaussian tuning fit. The authors use four fitted standard deviations for the tuning width. The classic width control, rhythmic cells and skipping cells give 114.92°, 116.09° and 121.28°. The paper reports 115°, 116° and 121°. The authors set adaptation to zero in the classic width control and retain adaptation in their separate classic example. The HD-specific example notebook uses a 0.5 rad kernel. [Computed measurements](hd-cells.csv) · [Source notebook](https://github.com/ZilongJi/HDPhasePrecession/blob/a1a6a0daabffab64470d65d00b5eb76737eab54b/HDcell_autocorrelation_precession.ipynb)
-
-The AVN analysis retains the 208 cells with statistically significant Light 1 directional tuning. Of 107 theta-modulated cells, 106 have a finite whole-session skipping fit. Strong non-skipping cells and skipping cells form the two groups for the angular-offset comparison. The width correlation includes the other theta-modulated cells as in the authors’ analysis. Binwise fits with insufficient spikes are recorded as missing. [Cell-by-cell results](avn-cells.csv) · [Summary](statistics.json) · [Original analysis](https://github.com/ZilongJi/GridCellThetaSweeps/blob/de006620945fbaeaa9990ab693b9416a44f33577/thetaskipping.ipynb)
-
-For Fig. S6, the two public spike archives yield 163 and 544 grid cells. We fit a continuous Gaussian KDE at 4 cm bin centers on the training data and decode separate held-out fast runs at 200 Hz. The supplementary caption counts 164 cells in the first rat, while the main Methods give 163. Position decoding follows the authors’ 200 Hz implementation (5 ms steps). The text also refers to 2 ms bins. The five displayed bouts for each rat are selected with seed 0. [Session counts](gardner.json) · [Original decoding notebook](https://github.com/ZilongJi/GridCellThetaSweeps/blob/9fe02967d33d33aa51059a3c2ab8c0db724b11f5/statespacedecoder_cv.ipynb)
-
-The CPU simulations were exercised under Linux with Python 3.12 and on macOS with Python 3.13. Both ran CANNs 1.5.0, canns-lib 0.12.0, BrainPy 2.9.0 and JAX 0.12.1. [Pinned dependencies](../requirements.txt)
-
-## Population parameter scans
-
-All 416 specified protocol and seed combinations produced a trajectory, a cycle table and a summary on the Linux server. The following measurements use the unrounded trajectories. [Per-run measurements](population.csv) · [Aggregate results and regression statistics](population.json)
-
-| Comparison | Outcome |
+| Experiment | Measurements |
 | --- | --- |
-| Running speed, Fig. 3 | Physical reach increased nearly linearly (R² = 0.994). Mean absolute sweep angle ranged from 5.0° to 31.3° across the ten speed gains. The low-speed runs depart from the reported stability of the angle. |
-| Grid spacing, Fig. 2 and S3 | Across thirteen hexagonal modules, mean physical excursion increased from 0.207 to 0.670 model units. Phase excursion fell from 0.856 to 0.533 rad, leaving the reported invariance in phase space unresolved. |
-| Adaptation, Fig. 4 | Increasing GC adaptation raised mean sweep angle from 15.5° to 32.8° and physical reach from 0.489 to 1.737 model units. The peak-based HD angle had an interior maximum across the HD adaptation scan. |
-| Joint septal inactivation, Fig. 7 | With weak adaptation the decoded position stayed within a mean radius of 0.024 model units of the animal. Under strong adaptation the radius was 1.016, with 10.7 revolutions over two seconds. |
-| Sensitivity, Fig. S7 | Running speed produced the largest range of cycle-based alternation scores (0.450), followed by HD theta gain (0.081). The relative sizes depend on the parameter ranges and the specified reference recurrent noise. |
-| Supplementary parameter tables | At the printed baseline, the peak-based estimator returned 22.46° for GC and less than 0.01° for HD. The latter measures HD offset at population-rate peaks. The corresponding trajectory and the separate five-speed scan are available through the table protocols. |
+| Population sweeps | [Run summaries](population.csv) · [Aggregate results](population.json) · [Paired measurements](paired.csv) |
+| HD cells | [Tuning and skipping](hd-cells.csv) · [Phase fits](../reference/author-phase/fits.csv) · [Phase summaries](author-phase/summary.csv) |
+| Independent trajectories | [Holdout trials](holdout.json) · [Gain controls](gain-controls.json) |
+| AVN | [Cells](avn-cells.csv) · [Statistics](statistics.json) |
+| Grid-cell recordings | [Decoding](gardner.json) · [Excursions](gardner-audit/summary.csv) |
+
+See the [protocols](../PARAMETERS.md) and [cycle definitions](../CYCLE_READOUTS.md) for units and selection criteria.

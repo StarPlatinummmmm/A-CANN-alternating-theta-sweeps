@@ -3,17 +3,17 @@
   "r": 0.4029339514940137,
   "p": 1.8500285561533884e-05,
   "counts": {
-    "classic": 101,
-    "non-skipping": 44,
-    "other-theta": 33,
+    "classic": 76,
+    "non-skipping": 77,
+    "other-label": 25,
     "skipping": 30
   },
   "failed_full_fits": [
     "rR449_26032020_t2_c2"
   ],
   "pairwise_p": {
-    "classic vs non-skipping": 0.3495943292613065,
-    "classic vs skipping": 0.0002559508411048689,
-    "non-skipping vs skipping": 0.006432382518660411
+    "classic vs non-skipping": 0.3060457483009429,
+    "classic vs skipping": 0.00015018322572858954,
+    "non-skipping vs skipping": 5.114423528624104e-06
   }
 }

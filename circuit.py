@@ -8,7 +8,8 @@ import numpy as np
 from scipy.ndimage import map_coordinates
 
 from plates import page, save
-from simulation import Condition, PaperGrid, PaperHD
+from simulation import PaperGrid, PaperHD
+from sweeps import BASE
 
 
 def circuit(out, hd_results):
@@ -56,7 +57,7 @@ def circuit(out, hd_results):
         ax[0, 0].plot(np.degrees(hd["angle"]), hd["tuning"][cell], label=str(cell))
     ax[0, 0].set(xlabel="Head direction (°)", ylabel="Firing rate")
     ax[0, 0].legend(title="HD cell")
-    network = PaperGrid(Condition(geometry="hex", gc_adaptation=0.0))
+    network = PaperGrid(BASE)
 
     def step(i):
         network.step_run(i, bm.zeros(2), bm.ones(100), 1.0)
@@ -101,7 +102,8 @@ def circuit(out, hd_results):
 
         rate = np.asarray(bm.for_loop(pulse, np.arange(1000)))
         ax[0, 3].plot(rate, label=f"{m:g}")
-    ax[0, 3].set(xlabel="Time (ms)", ylabel="Firing rate")
+    # Fig. 1 model illustration; the Yoshida patch recordings are separately sourced.
+    ax[0, 3].set(title="Single-cell model (simulated)", xlabel="Time (ms)", ylabel="Firing rate")
     ax[0, 3].legend(title="Adaptation gain")
     for panel in ax.flat:
         panel.set_box_aspect(1)

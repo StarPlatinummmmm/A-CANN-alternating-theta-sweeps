@@ -1,15 +1,57 @@
 {
-  "expected_runs": 416,
-  "complete_runs": 416,
-  "straight": {
+  "expected_runs": 428,
+  "complete_runs": 428,
+  "shared_baseline": {
+    "hd_noise": 0.05,
+    "gc_noise": 0.5,
+    "theta_initial_phase": 0.0,
+    "phase_speed_slope": 0.3333333333333333,
+    "fixed_travel_distance": false,
+    "speed": 0.5,
+    "hd_adaptation": 15.0,
+    "gc_adaptation": 10.0,
+    "theta_hd": 0.28,
+    "theta_gc": 0.5,
+    "phase_offset": 0.1111111111111111,
+    "ratio": 1.0,
+    "hd_connection_noise": 0.0,
+    "gc_connection_noise": 0.0,
+    "gc_input_base": 3.0,
+    "gc_input_slope": 1.0,
+    "path": "straight",
+    "turn_rate": -90.0,
+    "geometry": "hex"
+  },
+  "primary_straight": {
+    "hd_half_range_deg": 23.48749998480988,
+    "hd_rate_weighted_rms_deg": 15.682247032499633,
+    "hd_rms_deg": 15.756973202989773,
+    "published_hd_deg": 13.668961700117336,
+    "published_gc_deg": 40.02645787476876,
+    "published_angle_variance": 2.800591803951559,
+    "published_alternation": 0.9903898556538319,
+    "published_reach": 0.16603669839229493,
+    "excursion_phase": 0.3051143108197204,
+    "excursion_physical": 0.22748372061955424,
+    "same_side_fraction": 1.0,
+    "alternating_pairs": 19,
+    "adjacent_pairs": 19,
+    "outward_mean_rate": 1.0416162967681886,
+    "inward_mean_rate": 1.0300573050975799
+  },
+  "author_straight": {
+    "HD_same_frame_rad": {
+      "mean": 5.650555946406631e-08,
+      "maximum": 3.102036997271185e-07
+    },
     "samples": 3999,
     "HD_rad": {
       "mean": 1.9765295746765332e-06,
       "maximum": 6.365776062011719e-05
     },
     "GC_phase_rad": {
-      "mean": 0.0006612676079384983,
-      "maximum": 0.009325265884399414
+      "mean": 0.0006613207515329123,
+      "maximum": 0.009325504302978516
     },
     "paper_deg": {
       "HD_deg": 17.0,
@@ -20,149 +62,256 @@
       "GC_deg": 32.63588035690697
     },
     "original_estimator_on_canns": {
-      "HD_deg": 20.98858784025687,
-      "GC_deg": 32.64257257833425
+      "HD_deg": 21.657547399552733,
+      "GC_deg": 32.64257175249239
     }
+  },
+  "turn_lead_deg": {
+    "turn-rate--90": 7.782281390107992,
+    "turn-rate-90": 7.819412932662496
   },
   "speed": {
     "published_alternation": {
-      "first": 0.9205541416050484,
-      "last": 0.9979946180195689,
-      "minimum": 0.9205541416050484,
-      "maximum": 0.9980124683963313,
-      "slope": 0.03937900147084083,
-      "r_squared": 0.41902144771185423
+      "first": 0.8265410862554214,
+      "last": 0.9920976205178645,
+      "minimum": 0.8265410862554214,
+      "maximum": 0.9933996514785308,
+      "maximum_at": 0.8333333333333333,
+      "nondecreasing": false,
+      "slope": 0.06792413386428002,
+      "r_squared": 0.2747965124249197
     },
     "published_angle_variance": {
-      "first": 5.3021968587149955,
-      "last": 0.13294581825884216,
-      "minimum": 0.13294581825884216,
-      "maximum": 43.14079323068695,
-      "slope": -16.470478724349622,
-      "r_squared": 0.2467694507337536
+      "first": 297.4964272584085,
+      "last": 1.2926009248757135,
+      "minimum": 0.8302702529514633,
+      "maximum": 297.4964272584085,
+      "maximum_at": 0.3,
+      "nondecreasing": false,
+      "slope": -123.24155129381388,
+      "r_squared": 0.28344658496857644
     },
     "published_gc_deg": {
-      "first": 4.9707900985753835,
-      "last": 26.591109765949945,
-      "minimum": 4.9707900985753835,
-      "maximum": 31.294246342436914,
-      "slope": 6.3676437113424855,
-      "r_squared": 0.1213419022868726
+      "first": 40.890795649410045,
+      "last": 28.54822279611351,
+      "minimum": 28.227342618892756,
+      "maximum": 41.010243407044726,
+      "maximum_at": 0.43333333333333335,
+      "nondecreasing": false,
+      "slope": -12.064763404807241,
+      "r_squared": 0.8618426766928369
     },
     "published_reach": {
-      "first": 0.058915109134645774,
-      "last": 1.1762809848173468,
-      "minimum": 0.058915109134645774,
-      "maximum": 1.1762809848173468,
-      "slope": 0.9557021370151092,
-      "r_squared": 0.9939873988316916
+      "first": 0.054968313617283215,
+      "last": 1.1899303672962855,
+      "minimum": 0.054968313617283215,
+      "maximum": 1.1899303672962855,
+      "maximum_at": 1.5,
+      "nondecreasing": true,
+      "slope": 0.9789525947764697,
+      "r_squared": 0.9906056927470686
     }
   },
   "tables_S1_S2_speed": {
     "published_alternation": {
-      "first": 0.6741328884424809,
-      "last": 0.9955855100969366,
-      "minimum": 0.6741328884424809,
-      "maximum": 0.9984496847167991,
-      "slope": 0.2851514959801199,
-      "r_squared": 0.49371651701925195
+      "first": 0.674150896570452,
+      "last": 0.9955855175509051,
+      "minimum": 0.674150896570452,
+      "maximum": 0.9984496840275099,
+      "maximum_at": 0.55,
+      "nondecreasing": false,
+      "slope": 0.28513549346433553,
+      "r_squared": 0.4937161748468167
     },
     "published_angle_variance": {
-      "first": 58.30759053505923,
-      "last": 0.12202627337455083,
-      "minimum": 0.12202627337455083,
-      "maximum": 58.30759053505923,
-      "slope": -52.8522985905156,
-      "r_squared": 0.536538576655308
+      "first": 58.30765756442578,
+      "last": 0.12202644671580372,
+      "minimum": 0.12202644671580372,
+      "maximum": 58.30765756442578,
+      "maximum_at": 0.1,
+      "nondecreasing": false,
+      "slope": -52.85235559300088,
+      "r_squared": 0.5365384383660261
     },
     "published_gc_deg": {
-      "first": 25.028723312393566,
-      "last": 22.366804288767312,
-      "minimum": 22.366804288767312,
-      "maximum": 44.66286614865889,
-      "slope": -9.309532568888034,
-      "r_squared": 0.12227926160119197
+      "first": 25.02860005788047,
+      "last": 22.366805763896384,
+      "minimum": 22.366805763896384,
+      "maximum": 44.66286638950304,
+      "maximum_at": 0.325,
+      "nondecreasing": false,
+      "slope": -9.309420920702626,
+      "r_squared": 0.12227574774753165
     },
     "published_reach": {
-      "first": 0.0027032464161173006,
-      "last": 2.0720710041323938,
-      "minimum": 0.0027032464161173006,
-      "maximum": 2.0720710041323938,
-      "slope": 2.4234916970392444,
-      "r_squared": 0.9668123877319074
+      "first": 0.002703314589771769,
+      "last": 2.0720711213876974,
+      "minimum": 0.002703314589771769,
+      "maximum": 2.0720711213876974,
+      "maximum_at": 1.0,
+      "nondecreasing": true,
+      "slope": 2.423491766642865,
+      "r_squared": 0.9668123808338079
     }
   },
   "tables_S1_S2_baseline": {
-    "published_hd_deg": 0.004745851808438959,
-    "published_gc_deg": 22.45600227539068,
-    "published_angle_variance": 0.11430563476483711,
-    "published_alternation": 0.9962405245979615,
-    "published_reach": 2.071786570810225,
-    "excursion_phase": 2.524917473628667,
-    "excursion_physical": 2.524917423935508
+    "hd_half_range_deg": 179.83793327137397,
+    "hd_rate_weighted_rms_deg": 0.40493354338230547,
+    "hd_rms_deg": 76.2810706832272,
+    "published_hd_deg": 0.005299016217814095,
+    "published_gc_deg": 22.456003346376445,
+    "published_angle_variance": 0.11430490937587402,
+    "published_alternation": 0.9962405581853487,
+    "published_reach": 2.071786536529104,
+    "excursion_phase": 2.5249175091166265,
+    "excursion_physical": 2.5249175640788155
   },
   "spacing": {
     "excursion_physical": {
-      "first": 0.20695046724260494,
-      "last": 0.6704299390630741,
-      "minimum": 0.20695046724260494,
-      "maximum": 0.6704299390630741,
-      "slope": 0.3688104353581735,
-      "r_squared": 0.9328956013005756
+      "first": 0.0932994462300963,
+      "last": 0.3208476028398185,
+      "minimum": 0.0932994462300963,
+      "maximum": 0.3208476028398185,
+      "maximum_at": 1.5,
+      "nondecreasing": true,
+      "slope": 0.17793100135484413,
+      "r_squared": 0.9911948807175435
     },
     "excursion_phase": {
-      "first": 0.8558581369192941,
-      "last": 0.5330562098589109,
-      "minimum": 0.5330562098589109,
-      "maximum": 0.8737487086106906,
-      "slope": -0.30819486373126614,
-      "r_squared": 0.9792172435810927
+      "first": 0.3357405572606068,
+      "last": 0.30033707030913953,
+      "minimum": 0.30033707030913953,
+      "maximum": 0.3517896451234477,
+      "maximum_at": 0.39999999999999997,
+      "nondecreasing": false,
+      "slope": -0.04342562712539058,
+      "r_squared": 0.8965027390189864
     }
   },
   "adaptation": {
     "HD_angle": {
-      "first": 0.0072478993823186025,
-      "last": 11.096773425211097,
-      "minimum": 0.0072478993823186025,
-      "maximum": 20.794240382172354,
-      "slope": 0.9627822878463349,
-      "r_squared": 0.1956489805780463
+      "first": 0.04356774067948976,
+      "last": 15.214635330870959,
+      "minimum": 0.04356774067948976,
+      "maximum": 15.214635330870959,
+      "maximum_at": 18.0,
+      "nondecreasing": true,
+      "slope": 1.8071220285885745,
+      "r_squared": 0.8613654569567671
+    },
+    "HD_rate_weighted_rms": {
+      "first": 0.07835667642609097,
+      "last": 19.16288336199726,
+      "minimum": 0.07835667642609097,
+      "maximum": 19.16288336199726,
+      "maximum_at": 18.0,
+      "nondecreasing": true,
+      "slope": 2.174492479607905,
+      "r_squared": 0.8939688353660301
     },
     "GC_angle": {
-      "first": 15.524951471732631,
-      "last": 32.81076153297241,
-      "minimum": 15.524951471732631,
-      "maximum": 32.81076153297241,
-      "slope": 1.7971095565070172,
-      "r_squared": 0.9207235970347555
+      "first": 42.43153157387044,
+      "last": 43.83875708558379,
+      "minimum": 40.04851786503534,
+      "maximum": 43.83875708558379,
+      "maximum_at": 18.0,
+      "nondecreasing": false,
+      "slope": 0.24330002551595256,
+      "r_squared": 0.4450429704928509
     },
     "GC_reach": {
-      "first": 0.48904648186438826,
-      "last": 1.737326378807397,
-      "minimum": 0.48904648186438826,
-      "maximum": 1.737326378807397,
-      "slope": 0.1169813765906246,
-      "r_squared": 0.993599381049086
+      "first": 0.10289637435589076,
+      "last": 0.4375384449399886,
+      "minimum": 0.10289637435589076,
+      "maximum": 0.4375384449399886,
+      "maximum_at": 18.0,
+      "nondecreasing": true,
+      "slope": 0.030294908426734192,
+      "r_squared": 0.9859734434757333
     }
   },
   "sensitivity_ranges": {
-    "speed": 0.450203000709099,
-    "theta_hd": 0.08138709722725934,
-    "theta_gc": 0.0044976032985467596,
-    "hd_adaptation": 0.0053735120135092185,
-    "gc_adaptation": 0.027046473973417307,
-    "phase_offset": 0.0011635808748483578,
-    "gc_connection_noise": 0.00015830430619290237,
-    "hd_connection_noise": 0.0007513613580978351
+    "speed": 0.21739077611785396,
+    "theta_hd": 0.2313695814748743,
+    "theta_gc": 0.15303983084314654,
+    "hd_adaptation": 0.4198310855339473,
+    "gc_adaptation": 0.060965758100644085,
+    "phase_offset": 0.1220521322593624,
+    "gc_connection_noise": 0.0010379446834724027,
+    "hd_connection_noise": 0.0009619124700258608
   },
   "joint_septal_loss": {
     "smooth": {
-      "mean_radius": 0.02381259033312825,
-      "turns_in_two_seconds": 0.12867325456960144
+      "mean_radius": 0.11291064028939617,
+      "angular_range_turns": 0.25774170628131476,
+      "net_turns": 0.1813206249142325,
+      "median_abs_turns_per_cycle": 0.17350028543270743
     },
     "strong": {
-      "mean_radius": 1.015544285255469,
-      "turns_in_two_seconds": 10.702570041682279
+      "mean_radius": 0.19282198900859163,
+      "angular_range_turns": 0.2987146851346599,
+      "net_turns": 0.1494247953957206,
+      "median_abs_turns_per_cycle": 0.20321103215577163
+    },
+    "low-on-10": {
+      "mean_radius": 0.0576999792344601,
+      "angular_range_turns": 2.5921345659117145,
+      "net_turns": -1.5022982122002528,
+      "median_abs_turns_per_cycle": 0.47828305051652387
+    },
+    "low-off-10": {
+      "mean_radius": 0.05604899297868353,
+      "angular_range_turns": 5.640673557085418,
+      "net_turns": 4.4978692317898705,
+      "median_abs_turns_per_cycle": 0.48737229496003964
+    },
+    "low-on-18": {
+      "mean_radius": 0.11594098479337589,
+      "angular_range_turns": 3.5336617740058616,
+      "net_turns": 1.4471666601775512,
+      "median_abs_turns_per_cycle": 0.4945354643042833
+    },
+    "low-off-18": {
+      "mean_radius": 0.11156723815663071,
+      "angular_range_turns": 2.0910494822223264,
+      "net_turns": -0.6745867064058384,
+      "median_abs_turns_per_cycle": 0.484591947711309
+    },
+    "low-on-20": {
+      "mean_radius": 0.1298430723783693,
+      "angular_range_turns": 2.5952696565487394,
+      "net_turns": 0.009112967270641037,
+      "median_abs_turns_per_cycle": 0.49502422685578906
+    },
+    "low-off-20": {
+      "mean_radius": 0.1247153387153286,
+      "angular_range_turns": 3.039276577202464,
+      "net_turns": -1.9449916284709017,
+      "median_abs_turns_per_cycle": 0.4889580371004658
+    },
+    "low-on-35": {
+      "mean_radius": 0.5409687446472458,
+      "angular_range_turns": 17.290024503111628,
+      "net_turns": -17.290024503111628,
+      "median_abs_turns_per_cycle": 0.8657118706462281
+    },
+    "low-off-35": {
+      "mean_radius": 0.5120012441049305,
+      "angular_range_turns": 17.637684430143366,
+      "net_turns": -17.637684430143366,
+      "median_abs_turns_per_cycle": 0.887521165757601
+    },
+    "low-on-45": {
+      "mean_radius": 0.7626103306992646,
+      "angular_range_turns": 18.46114510140889,
+      "net_turns": 18.46114510140889,
+      "median_abs_turns_per_cycle": 0.9304641466888945
+    },
+    "low-off-45": {
+      "mean_radius": 0.7381669781970475,
+      "angular_range_turns": 18.90966041460827,
+      "net_turns": -18.90966041460827,
+      "median_abs_turns_per_cycle": 0.9455698057898267
     }
   }
 }

@@ -21,8 +21,7 @@ def exploration_movie(results, out):
         xy = trace["xy"][start:]
         decoded = trace["decoded"][start:]
         heading = trace["heading"][start:]
-        # Both population decoders read rates at the beginning of each 1 ms step.
-        hd_rates = trace["hd_rates"][start - 1 : -1]
+        hd_rates = trace["hd_rates"][start:]
 
     ink, blue, gray = "#25394c", "#1476a3", "#94b6c8"
     fig, (ring, track) = plt.subplots(

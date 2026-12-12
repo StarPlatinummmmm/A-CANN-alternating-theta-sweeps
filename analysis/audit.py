@@ -8,9 +8,20 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import linregress
 
-from measurements import measure
-from sweeps import protocols
-from validate import compare
+from analysis.cycle_readouts import common_events
+from analysis.measurements import source_measure
+from sweeps import (
+    ORBIT_GAINS,
+    THETA_PERIOD_MS,
+    ADAPTATION_GAINS,
+    BASE,
+    SPACINGS,
+    SPEED_GAINS,
+    SAMPLE_CLOCK,
+    protocols,
+)
+from dataclasses import asdict
+from validate import REFERENCE, compare
 
 
 def summarize(results, out):
@@ -22,7 +33,9 @@ def summarize(results, out):
             10 if name.startswith(("speed-", "spacing-", "table-speed-")) else 1
         )
     ]
+    conditions = dict(protocols())
     rows = []
+    common_straight = None
     missing = []
     for name, seed in expected:
         folder = results / f"{name}_seed{seed}"
@@ -35,8 +48,12 @@ def summarize(results, out):
         raw = json.loads((folder / "summary.json").read_text())
         if name != raw["protocol"] or raw["seed"] != seed:
             raise ValueError(f"Run identity mismatch: {folder}")
+        if raw.get("sample_clock") != SAMPLE_CLOCK or raw["parameters"] != asdict(
+            conditions[name]
+        ):
+            raise ValueError(f"Unexpected parameters in {folder}")
         derived = (
-            measure(folder)
+            source_measure(folder)
             if name.startswith(
                 (
                     "speed-",
@@ -48,7 +65,21 @@ def summarize(results, out):
             )
             else {}
         )
-        rows.append(dict(protocol=name, seed=seed, **raw["metrics"], **derived))
+        common = common_events(folder, raw).report()
+        if (name, seed) == ("straight", 0):
+            common_straight = common
+        changed = [k for k, v in raw["parameters"].items() if v != getattr(BASE, k)]
+        rows.append(
+            dict(
+                protocol=name,
+                seed=seed,
+                changed_parameters=",".join(changed),
+                legacy_metrics_readout="legacy-window",
+                **{f"common_{k}": v for k, v in common.items() if k not in ("protocol", "seed")},
+                **raw["metrics"],
+                **derived,
+            )
+        )
     if missing:
         raise ValueError(f"{len(missing)} incomplete runs; first: {missing[:10]}")
     with (out / "population.csv").open("w") as f:
@@ -75,6 +106,8 @@ def summarize(results, out):
             "last": float(y[-1]),
             "minimum": float(min(y)),
             "maximum": float(max(y)),
+            "maximum_at": float(x[np.argmax(y)]),
+            "nondecreasing": bool(np.all(np.diff(y) >= 0)),
             "slope": float(fit.slope),
             "r_squared": float(fit.rvalue**2),
         }
@@ -82,12 +115,40 @@ def summarize(results, out):
     report = {
         "expected_runs": len(expected),
         "complete_runs": len(rows),
-        "straight": compare(
-            results / "straight_seed0/traces.npz",
-            Path(__file__).parent / "validation/author-straight-seed0.npz",
+        "shared_baseline": asdict(BASE),
+        "common_straight": common_straight,
+        "source_peaks_straight": source_measure(results / "straight_seed0"),
+        "author_straight": compare(
+            results / "author-straight_seed0/traces.npz",
+            REFERENCE,
         ),
     }
-    speed = np.linspace(0.3, 1.5, 10)
+    cycles = np.genfromtxt(
+        results / "straight_seed0/cycles.csv", delimiter=",", names=True
+    )
+    report["legacy_window_straight"] = dict(
+        same_side_fraction=float(np.mean(cycles["hd_deg"] * cycles["gc_deg"] > 0)),
+        alternating_pairs=int(np.sum(np.diff(np.sign(cycles["gc_deg"])) != 0)),
+        adjacent_pairs=len(cycles) - 1,
+        outward_mean_rate=float(cycles["outward_rate"].mean()),
+        inward_mean_rate=float(cycles["inward_rate"].mean()),
+    )
+    # Preserve the mixed view read by older reports.
+    report["primary_straight"] = {
+        **report["source_peaks_straight"], **report["legacy_window_straight"]
+    }
+    # Positive values denote a lead in the animal's direction of rotation.
+    report["turn_lead_deg"] = {}
+    for name in ("turn-rate--90", "turn-rate-90"):
+        with np.load(results / f"{name}_seed0/traces.npz") as trace:
+            keep = slice(len(trace["heading"]) // 2, None)
+            heading = trace["heading"][keep]
+            rotation = np.sign(np.diff(np.unwrap(heading)).mean())
+            offset = trace["internal_hd"][keep] - heading
+            report["turn_lead_deg"][name] = float(
+                rotation * np.degrees(np.angle(np.exp(1j * offset).mean()))
+            )
+    speed = SPEED_GAINS
     report["speed"] = {
         key: trend(speed, curve("speed-", key))
         for key in [
@@ -106,15 +167,18 @@ def summarize(results, out):
             "published_reach",
         ]
     }
-    report["tables_S1_S2_baseline"] = measure(results / "table-baseline_seed0")
-    spacing = np.linspace(0.3, 1.5, 13)
+    report["tables_S1_S2_baseline"] = source_measure(results / "table-baseline_seed0")
+    spacing = SPACINGS
     report["spacing"] = {
         key: trend(spacing, curve("spacing-", key))
         for key in ["excursion_physical", "excursion_phase"]
     }
-    adapt = np.linspace(7, 18, 13)
+    adapt = ADAPTATION_GAINS
     report["adaptation"] = {
         "HD_angle": trend(adapt, curve("hd_adaptation-", "published_hd_deg")),
+        "HD_rate_weighted_rms": trend(
+            adapt, curve("hd_adaptation-", "hd_rate_weighted_rms_deg")
+        ),
         "GC_angle": trend(adapt, curve("gc_adaptation-", "published_gc_deg")),
         "GC_reach": trend(adapt, curve("gc_adaptation-", "published_reach")),
     }
@@ -132,13 +196,21 @@ def summarize(results, out):
         ]
     }
     report["joint_septal_loss"] = {}
-    for name in ["smooth", "strong"]:
+    for name in [
+        "smooth",
+        "strong",
+        *(f"low-{label}-{g}" for g in ORBIT_GAINS for label in ("on", "off")),
+    ]:
         with np.load(results / f"{name}_seed0/traces.npz") as d:
             v = (d["decoded"] - d["xy"])[2000:]
-            turns = np.ptp(np.unwrap(np.arctan2(v[:, 1], v[:, 0]))) / (2 * np.pi)
+            turns = np.unwrap(np.arctan2(v[:, 1], v[:, 0])) / (2 * np.pi)
             report["joint_septal_loss"][name] = {
                 "mean_radius": float(np.linalg.norm(v, axis=1).mean()),
-                "turns_in_two_seconds": float(turns),
+                "angular_range_turns": float(np.ptp(turns)),
+                "net_turns": float(turns[-1] - turns[0]),
+                "median_abs_turns_per_cycle": float(
+                    np.median(np.abs(np.diff(turns[::THETA_PERIOD_MS])))
+                ),
             }
     (out / "population.json").write_text(
         json.dumps(report, indent=2, allow_nan=False) + "\n"

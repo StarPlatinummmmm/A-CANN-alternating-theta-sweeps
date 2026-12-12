@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+from dataclasses import replace
 from pathlib import Path
 
 import brainpy.math as bm
@@ -9,19 +10,33 @@ import numpy as np
 from scipy.optimize import curve_fit, minimize_scalar
 from scipy.signal import correlate
 
+from author_phase import fit as author_fit
 from avn import skipping
-from simulation import PaperHD
+from simulation import make_hd_ring, THETA_PERIOD_MS
+from sweeps import BASE
 
+# HDcell_autocorrelation_precession.ipynb: example neuron and Poisson mean
+# per 1-ms bin per unit of model firing rate.
+PROBE_INDEX = 50
+SPIKE_MEAN_PER_BIN = 2.0
 GROUPS = {
-    "classic": (0.0, 20.0),
-    "rhythmic": (2.5, 0.0),
-    "skipping": (0.28, 20.0),
+    "classic": (0.0, BASE.hd_adaptation),
+    "rhythmic": (BASE.theta_hd, 0.0),
+    "skipping": (BASE.theta_hd, BASE.hd_adaptation),
     "classic-width-control": (0.0, 0.0),
 }
 wrap = lambda x: np.angle(np.exp(1j * x))
 
 
-def record(alpha, adaptation, rotating, seed):
+def record(alpha, adaptation, rotating, seed, *, turn_sign=1, with_post_probe=False):
+    """Record tuning rates and internal direction on the incoming (pre-step) population.
+
+    step_run decodes hd.center from incoming rates before advancing them.
+    Fig. 5C/7D sample Poisson events from the updated probe rate, 1 ms later.
+    Both observations are indexed by the heading and theta input on this step.
+    """
+    if turn_sign not in (-1, 1):
+        raise ValueError("turn_sign must be +1 or -1")
     # Notebook HDcell_autocorrelation_precession uses ten revolutions, 180°/s,
     # multiplicative angular-velocity noise and a 100 ms theta period.
     rng = np.random.default_rng(seed)
@@ -29,29 +44,25 @@ def record(alpha, adaptation, rotating, seed):
     bm.set_dt(1.0)
     steps = np.arange(20000 if rotating else 4000)
     heading = (
-        wrap(-np.pi + np.cumsum(np.pi / 1000 * (1 + rng.standard_normal(len(steps)))))
+        wrap(-np.pi + np.cumsum(turn_sign * np.pi / 1000 * (1 + rng.standard_normal(len(steps)))))
         if rotating
         else np.full(len(steps), -0.08 * np.pi)
     )
-    phase = 2 * np.pi * (steps % 100) / 100
-    hd = PaperHD(
-        num=100,
-        tau=10,
-        tau_v=100,
-        a=0.5,
-        A=3,
-        k=0.2,
-        J0=0.8 / (np.sqrt(2 * np.pi) * 0.5),
-        adaptation_strength=adaptation,
-        noise_strength=0.1,
-    )
+    phase = 2 * np.pi * (steps % THETA_PERIOD_MS) / THETA_PERIOD_MS
+    hd = make_hd_ring(replace(BASE, hd_adaptation=adaptation))
 
     def step(i, angle, modulation):
+        incoming = hd.r.value
         hd.step_run(i, angle, modulation)
-        return hd.center.value[0], hd.r.value
+        sample = (hd.center.value[0], incoming)
+        if with_post_probe:
+            return (*sample, hd.r.value[PROBE_INDEX])
+        return sample
 
-    center, rates = bm.for_loop(step, (steps, heading, 1 + alpha * np.cos(phase)))
-    return heading, phase, np.asarray(center), np.asarray(rates)
+    # The isolated-HD assay prescribes head rotation and a septal sinusoid
+    # at unit speed gain, as in the source notebook (no translational path).
+    recorded = bm.for_loop(step, (steps, heading, 1 + alpha * np.cos(phase)))
+    return (heading, phase, *map(np.asarray, recorded))
 
 
 def tuning(heading, rates):
@@ -87,23 +98,34 @@ def acg(rate):
     return np.clip(values / values[550:751].max(), 0, 1)
 
 
-def phase_slope(angle, phase):
+SLOPE_LIMIT = 4 * np.pi  # Two phase cycles per radian, analysis search range.
+
+
+def phase_slope(angle, phase, limit=SLOPE_LIMIT):
+    angle, phase = np.asarray(angle), np.asarray(phase)
+    if angle.shape != phase.shape or limit <= 0:
+        raise ValueError("Incompatible phase samples or slope bound")
+    if len(angle) < 3 or np.ptp(angle) == 0:
+        return np.nan, np.nan
     # Kempter circular-linear regression. Search ±2 cycles/radian and use the
     # best local maximum before calculating circular correlation.
     def loss(s):
         return -abs(np.exp(1j * (phase - s * angle)).mean())
 
-    slopes = np.linspace(-4 * np.pi, 4 * np.pi, 101)
+    slopes = np.linspace(-limit, limit, 101)
     best = slopes[np.argmin([loss(s) for s in slopes])]
     dx = slopes[1] - slopes[0]
-    s = minimize_scalar(loss, bounds=(best - dx, best + dx), method="bounded").x
+    lo, hi = max(-limit, best - dx), min(limit, best + dx)
+    interior = minimize_scalar(loss, bounds=(lo, hi), method="bounded").x
+    s = min((lo, interior, hi), key=loss)
     pred = abs(s) * angle
 
     def centered(x):
         return np.sin(x - np.angle(np.exp(1j * x).mean()))
 
     a, b = centered(pred), centered(phase)
-    return s, np.dot(a, b) / np.sqrt(np.dot(a, a) * np.dot(b, b))
+    denom = np.linalg.norm(a) * np.linalg.norm(b)
+    return s, np.dot(a, b) / denom if denom > 0 else np.nan
 
 
 def analyze(out, seed=0):
@@ -112,17 +134,24 @@ def analyze(out, seed=0):
     settings = {
         **GROUPS,
         **{
-            f"septal-{i}": (float(a), 20.0)
-            for i, a in enumerate(np.linspace(0, 0.28, 8))
+            f"septal-{i}": (float(a), BASE.hd_adaptation)
+            for i, a in enumerate(np.linspace(0, BASE.theta_hd, 8))
         },
     }
     lag = np.arange(-500, 501) / 1000
     for name, (alpha, adaptation) in settings.items():
-        heading, phase, center, rates = record(alpha, adaptation, True, seed)
+        heading, phase, center, rates, post_rate = record(
+            alpha, adaptation, True, seed, with_post_probe=True
+        )
         angles, curves, width = tuning(heading, rates)
-        spikes = np.random.default_rng(seed).poisson(rates[:, 50] * 2) > 0
+        spikes = (
+            np.random.default_rng(seed).poisson(
+                post_rate * SPIKE_MEAN_PER_BIN
+            )
+            > 0
+        )
         keep = spikes & (abs(heading) < np.pi / 2)
-        slope, clcc = phase_slope(heading[keep], phase[keep])
+        phase_fit = author_fit(heading[spikes], phase[spikes])
         fixed, _, fixed_center, firing = record(alpha, adaptation, False, seed)
         preferred = np.linspace(-np.pi, np.pi, 100, endpoint=False)
         # Rotational symmetry exposes all offsets in one simultaneous recording.
@@ -134,7 +163,7 @@ def analyze(out, seed=0):
         )
         correlations = np.array([acg(firing[:, i]) for i in cells])
         tsi = [skipping(lag, ac) for ac in correlations]
-        probe_ac = acg(firing[:, 50])
+        probe_ac = acg(firing[:, PROBE_INDEX])
         np.savez_compressed(
             out / f"{name}.npz",
             angle=angles,
@@ -142,6 +171,8 @@ def analyze(out, seed=0):
             width_deg=width,
             heading=heading,
             phase=phase[keep],
+            occupied_ms=np.flatnonzero(spikes),
+            spike_ms=np.flatnonzero(keep),
             spike_hd=heading[keep],
             internal=center,
             fixed_hd=fixed,
@@ -159,8 +190,8 @@ def analyze(out, seed=0):
                 width.mean(),
                 skipping(lag, probe_ac),
                 tsi[2],
-                clcc,
-                slope,
+                phase_fit["clcc"],
+                phase_fit["slope_rad_per_rad"],
             )
         )
     # Fig. 5F repeats the offset experiment 20 times per cell class.
@@ -174,7 +205,7 @@ def analyze(out, seed=0):
             out / f"{name}-offset-scan.npz", index=index, offsets_deg=np.arange(5) * 18
         )
     with (out / "cells.csv").open("w") as stream:
-        writer = csv.writer(stream)
+        writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(
             [
                 "type",

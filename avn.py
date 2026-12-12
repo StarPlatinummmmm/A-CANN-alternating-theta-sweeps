@@ -33,27 +33,46 @@ def autocorrelation(spikes, duration, dt):
     return lags, np.minimum(ac / peak, 1)
 
 
-def skipping(lags, ac):
+def skipping(lags, ac, *, specification="author"):
+    """Fit Eq. 15 and evaluate Eq. 16 at one and two fitted periods."""
+    if specification not in {"author", "paper"}:
+        raise ValueError("Unknown Eq. 15 fit specification")
+    gaussian_factor, width_limit, initial_width = (
+        (2.0, 0.005, 0.0025) if specification == "paper" else (1.0, 0.05, 0.01)
+    )
+
     def model(t, a, b, c, d, omega, tau, width):
         return (
             a * (1 + np.cos(omega * t)) + b * (1 + np.cos(0.5 * omega * t)) + c
-        ) * np.exp(-np.abs(t) / tau) + d * np.exp(-(t**2) / width**2)
+        ) * np.exp(-np.abs(t) / tau) + d * np.exp(
+            -(t**2) / (gaussian_factor * width**2)
+        )
 
     if not np.isfinite(ac).all():
         return np.nan
     try:
         pars, _ = curve_fit(
             model,
-            lags * 1000 / 1000,
+            lags,
             ac,
-            p0=[0.5, 0.5, 0.1, 0.1, 16 * np.pi, 0.01, 0.01],
-            bounds=([0, 0, 0, -1, 10 * np.pi, 0, 0], [1, 1, 1, 1, 18 * np.pi, 5, 0.05]),
+            p0=[0.5, 0.5, 0.1, 0.1, 16 * np.pi, 0.01, initial_width],
+            bounds=(
+                [0, 0, 0, -1, 10 * np.pi, 0, 0],
+                [1, 1, 1, 1, 18 * np.pi, 5, width_limit],
+            ),
         )
     except (ValueError, RuntimeError):
         return np.nan
     period = 2 * np.pi / pars[4]
     first, second = model(np.array([period, 2 * period]), *pars)
     return (second - first) / max(first, second)
+
+
+def cell_group(label):
+    """Map the deposited phenotypes before comparing the three paper groups."""
+    if "ThetaxHD" in label:
+        return "skipping" if "skip" in label else "non-skipping"
+    return "classic" if label.strip() == "HDC" else "other-label"
 
 
 def analyze(folder, out):
@@ -83,36 +102,28 @@ def analyze(folder, out):
                         if not g["pval"][()].item() < 0.05:
                             continue
                         label = "".join(map(chr, g["thetacell_type"][()].ravel()))
-                        group = (
-                            "skipping"
-                            if "skip" in label
-                            else "non-skipping"
-                            if "Strong ThetaxHD" in label
-                            else "other-theta"
-                            if "ThetaxHD" in label
-                            else "classic"
-                        )
+                        group = cell_group(label)
                         width = g["tuning_width"][()].item()
                         spikes = g["spt"][()].ravel()
                         angles = g["sph"][()].ravel()
                         preferred = g["hd_mean"][()].item()
                         lag, ac = autocorrelation(spikes, t[-1], dt / 2)
-                        tsi = skipping(lag, ac) if group != "classic" else np.nan
+                        tsi = skipping(lag, ac) if "ThetaxHD" in label else np.nan
                         offsets = np.abs((angles - preferred + 180) % 360 - 180)
                         bins = []
                         for start in (0, 20, 40, 60):
                             subset = spikes[(offsets > start) & (offsets <= start + 20)]
                             bins.append(
                                 skipping(*autocorrelation(subset, t[-1], dt))
-                                if group in ("non-skipping", "skipping")
+                                if group == "skipping" or "Strong ThetaxHD" in label
                                 else np.nan
                             )
                         rows.append((cell, group, width, tsi, *bins))
-                        if group != "classic" and np.isfinite(tsi):
+                        if "ThetaxHD" in label and np.isfinite(tsi):
                             acs.append(
                                 (tsi, np.interp(np.linspace(-0.49, 0.49, 99), lag, ac))
                             )
-                        elif group != "classic":
+                        elif "ThetaxHD" in label:
                             failed.append(cell)
                         if group not in examples:
                             edges = np.linspace(0, 360, 61)
