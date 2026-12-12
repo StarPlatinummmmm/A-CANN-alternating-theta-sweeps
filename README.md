@@ -22,14 +22,14 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="examples/video-S2.gif" alt="Theta sweeps across three grid modules" width="100%" />
+      <img src="examples/video-S2.gif" alt="Simultaneous left–right sweeps at three grid spacings on the S1 path" width="100%" />
       <br />
-      <sub><b>Grid modules (Video S2)</b> · Theta sweeps at three grid spacings</sub>
+      <sub><b>Grid modules (Video S2)</b> · The same run as S1 at three grid spacings. All panels share one spatial scale.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="examples/video-S3.gif" alt="Held-out decoding of experimental grid-cell recordings" width="100%" />
+      <img src="examples/video-S3.gif" alt="Eleven successive left–right offsets decoded from a selected run by rat Q" width="100%" />
       <br />
-      <sub><b>Experimental decoding (Video S3)</b> · Position decoded from held-out MEC grid-cell recordings</sub>
+      <sub><b>Experimental decoding (Video S3)</b> · A <a href="REPRODUCIBILITY.md#experimental-movie">selected run</a> from Gardner et al. shows 11 alternating offsets relative to the rat’s path.</sub>
     </td>
   </tr>
 </table>

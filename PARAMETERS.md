@@ -23,4 +23,4 @@ The [HD assay](hd_cells.py) computes tuning and internal direction from incoming
 
 ## Opening movie
 
-The README animation uses [`AUTHOR_STRAIGHT`](sweeps.py) on a gently curving exploration path (seed 0). This example uses a square torus, speed gain 1, HD and grid adaptation gains of 12 and 20, and theta coefficients of 0.4 and 0.6. The main experiments retain the shared baseline above.
+The README animation uses [`AUTHOR_STRAIGHT`](sweeps.py) on a gently curving exploration path (seed 0). This example uses a square torus, speed gain 1, HD and grid adaptation gains of 12 and 20, and theta coefficients of 0.4 and 0.6. Video S2 repeats the same 20 cycles at relative grid spacings of 0.5, 1 and 1.5, changing only the inverse spacing (`ratio`). The middle panel uses the S1 trace. The main experiments retain the shared baseline above.
