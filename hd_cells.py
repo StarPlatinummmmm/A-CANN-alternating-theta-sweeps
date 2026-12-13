@@ -3,6 +3,7 @@
 import argparse
 import csv
 from dataclasses import replace
+from functools import lru_cache
 from pathlib import Path
 
 import brainpy.math as bm
@@ -12,7 +13,7 @@ from scipy.signal import correlate
 
 from author_phase import fit as author_fit
 from avn import skipping
-from simulation import make_hd_ring, THETA_PERIOD_MS
+from simulation import THETA_PERIOD_MS, make_hd_ring
 from sweeps import BASE
 
 # HDcell_autocorrelation_precession.ipynb: example neuron and Poisson mean
@@ -26,6 +27,29 @@ GROUPS = {
     "classic-width-control": (0.0, 0.0),
 }
 wrap = lambda x: np.angle(np.exp(1j * x))
+
+
+@lru_cache(maxsize=4)
+def _hd_trial(adaptation, with_post_probe):
+    """Reuse the compiled ring across seeds, headings and theta amplitudes."""
+    hd = make_hd_ring(replace(BASE, hd_adaptation=adaptation))
+
+    def step(i, angle, modulation):
+        incoming = hd.r.value
+        hd.step_run(i, angle, modulation)
+        sample = (hd.center.value[0], incoming)
+        if with_post_probe:
+            return (*sample, hd.r.value[PROBE_INDEX])
+        return sample
+
+    @bm.jit
+    def integrate(steps, heading, modulation):
+        hd.u[:] = 0.
+        hd.v[:] = 0.
+        hd.r[:] = 0.
+        return bm.for_loop(step, (steps, heading, modulation))
+
+    return integrate
 
 
 def record(alpha, adaptation, rotating, seed, *, turn_sign=1, with_post_probe=False):
@@ -49,19 +73,10 @@ def record(alpha, adaptation, rotating, seed, *, turn_sign=1, with_post_probe=Fa
         else np.full(len(steps), -0.08 * np.pi)
     )
     phase = 2 * np.pi * (steps % THETA_PERIOD_MS) / THETA_PERIOD_MS
-    hd = make_hd_ring(replace(BASE, hd_adaptation=adaptation))
-
-    def step(i, angle, modulation):
-        incoming = hd.r.value
-        hd.step_run(i, angle, modulation)
-        sample = (hd.center.value[0], incoming)
-        if with_post_probe:
-            return (*sample, hd.r.value[PROBE_INDEX])
-        return sample
-
     # The isolated-HD assay prescribes head rotation and a septal sinusoid
     # at unit speed gain, as in the source notebook (no translational path).
-    recorded = bm.for_loop(step, (steps, heading, 1 + alpha * np.cos(phase)))
+    integrate = _hd_trial(adaptation, with_post_probe)
+    recorded = integrate(steps, heading, 1 + alpha * np.cos(phase))
     return (heading, phase, *map(np.asarray, recorded))
 
 

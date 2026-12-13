@@ -13,6 +13,8 @@ python plates.py
 
 The first command writes one seeded trajectory. The full model stage runs 428 population trials, then computes the HD cell responses and turning-phase fits. Each trial stores its parameters, seed and measurements in `summary.json`, arrays in `traces.npz` and cycle summaries in CSV. Use `--results PATH` to start a separate run. [Simulation protocols](sweeps.py) · [HD recordings](hd_cells.py) · [Phase fits](author_phase.py)
 
+The [navigation task](simulation.py) replays prescribed paths through a CANNs action policy and uses a seeded canns-lib agent for free exploration. Heading follows the displacement over each 1 ms interval. Trials with fixed connectivity reuse a compiled BrainPy scan, resetting activity, adaptation and the noise seed before each run. Trials with random connection weights rebuild the network for each seed.
+
 To analyze saved trajectories, run `python reproduce.py events` for per-cycle measurements or `python reproduce.py readouts` for paired sweep and phase statistics. The latter uses the full model output. Run `python reproduce.py validation` for additional trajectories with independent seeds and a model autocorrelation control.
 
 ## Recordings and movies

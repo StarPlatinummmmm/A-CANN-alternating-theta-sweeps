@@ -1,13 +1,14 @@
 """Head-direction and grid-cell theta sweeps, with the released straight-run convention."""
 
 from dataclasses import dataclass
+from functools import lru_cache
 
 import brainpy as bp
 import brainpy.math as bm
 import numpy as np
 from canns.models.basic.theta_sweep_model import DirectionCellNetwork, GridCellNetwork
-from canns_lib.spatial import Agent, Environment
-
+from canns.task.open_loop_navigation import ActionPolicy, CustomOpenLoopNavigationTask
+from canns_lib.spatial import Agent
 
 # Network_models.py, GD_cell.input_by_conjG_new: backward offset and active HD gate.
 HEADING_LAG = 1.2
@@ -15,6 +16,7 @@ HD_WEIGHT_FRACTION = 1 / 3
 THETA_PERIOD_MS = 100
 REFERENCE_STEPS = 4000  # Four seconds at unit speed and a 1 ms step.
 SAMPLE_CLOCK = "pre-step-v1"
+FREE_PATHS = ("random", "steady-exploration")
 
 
 @dataclass(frozen=True)
@@ -52,8 +54,26 @@ class Condition:
     geometry: str = "hex"
 
 
+@dataclass
+class PrescribedPath(ActionPolicy):
+    """Replay the protocol's post-movement positions on the navigation clock."""
+
+    positions: np.ndarray
+
+    def compute_action(self, step_idx, agent):
+        return {"forced_next_position": self.positions[step_idx]}
+
+
 def trajectory(condition, steps, seed):
-    """Run a Rust spatial agent at 1 ms. Prescribed paths replay exact positions."""
+    """Sample at 1 ms, starting after the first movement."""
+    if condition.path in FREE_PATHS:
+        return _navigation(condition, steps, seed)
+    # Prescribed positions are identical across trial seeds. Keep the shared
+    # trajectory isolated from callers that edit the returned arrays.
+    return tuple(a.copy() for a in _prescribed(condition, steps, 0))
+
+
+def _navigation(condition, steps, seed):
     dt = 0.001
     time = np.arange(steps) * dt
     # At unit gain each Cartesian component advances pi/1000 per model step.
@@ -69,13 +89,13 @@ def trajectory(condition, steps, seed):
     elif path in ("accelerate", "decelerate"):
         ramps = np.linspace(0.4, 1.6, steps)
         path_speed *= ramps if path == "accelerate" else ramps[::-1]
-    elif path not in ("straight", "random", "steady-exploration"):
+    elif path != "straight" and path not in FREE_PATHS:
         raise ValueError(f"Unknown path {path}")
     # A containing arena prevents reflections on the prescribed protocols.
     half = 2 + steps * dt * path_speed.max()
     origin = np.array([half, half])
-    env = Environment(dimensionality="2D", scale=2 * half, boundary_conditions="solid")
-    motion = {"speed_mean": float(path_speed.mean()), "dt": dt}
+    # Match the spatial agent's speed fluctuations on free runs.
+    motion = {"speed_mean": float(path_speed.mean()), "speed_std": 0.08}
     if path == "steady-exploration":
         # A persistent speed and gentle random turns illustrate successive theta cycles.
         # These are behavioral time scales (seconds) and angular velocity (rad/s).
@@ -84,30 +104,38 @@ def trajectory(condition, steps, seed):
             rotational_velocity_coherence_time=0.4,
             rotational_velocity_std=np.deg2rad(28),
         )
-    agent = Agent(
-        env,
-        params=motion,
-        init_pos=origin,
-        init_vel=path_speed[0] * np.array([np.cos(heading[0]), np.sin(heading[0])]),
-        rng_seed=seed,
+    policy = None
+    if path not in FREE_PATHS:
+        direction = np.stack((np.cos(heading), np.sin(heading)), axis=1)
+        delta = dt * path_speed[:, None] * direction
+        policy = PrescribedPath(origin + np.cumsum(delta, axis=0))
+
+    task = CustomOpenLoopNavigationTask(
+        duration=steps * dt, dt=dt, width=2 * half, height=2 * half, dx=0.1,
+        start_pos=origin, rng_seed=seed, progress_bar=False, action_policy=policy,
+        **motion,
     )
-    prescribed = origin + np.cumsum(
-        dt * path_speed[:, None] * np.stack((np.cos(heading), np.sin(heading)), axis=1),
-        axis=0,
-    )
-    points = np.empty_like(prescribed)
-    for i in range(steps):
-        if path in ("random", "steady-exploration"):
-            agent.update(dt=dt)
-        else:
-            agent.update(dt=dt, forced_next_position=prescribed[i])
-        points[i] = agent.pos
+    if policy is None:
+        # Random initialization followed by a reset consumes trajectory draws.
+        task.agent = Agent(
+            task.env, params=task.agent_params, init_pos=origin, rng_seed=seed,
+            init_vel=path_speed[0] * np.array([np.cos(heading[0]), np.sin(heading[0])]),
+        )
+    # The protocol specifies integer ticks, including fractional-second runs.
+    task.total_steps = steps
+    task.run_steps = np.arange(steps)
+    task.get_data()
+    points = task.data.position
+    # HD encodes the movement tangent, without orientation smoothing.
     velocity = np.diff(points, axis=0, prepend=origin[None, :]) / dt
     return (
         points - origin - np.pi,
         np.arctan2(velocity[:, 1], velocity[:, 0]),
         np.linalg.norm(velocity, axis=1) / (np.sqrt(2) * np.pi),
     )
+
+
+_prescribed = lru_cache(maxsize=1)(_navigation)
 
 
 class PaperHD(DirectionCellNetwork):
@@ -225,25 +253,8 @@ class PaperGrid(GridCellNetwork):
         return self.A * modulation * drive
 
 
-def run(condition, steps=None, seed=0, *, record_grid=False, law=InputLaw(), motion=None):
-    """Optionally retain full grid rates for short decoder regression runs."""
-    if steps is None:
-        steps = (
-            int(REFERENCE_STEPS / condition.speed)
-            if condition.fixed_travel_distance
-            else REFERENCE_STEPS
-        )
-    bm.set_dt(1.0)
-    np.random.seed(seed)
-    bm.random.seed(seed)
-    if motion is None:
-        xy, heading, gain = trajectory(condition, steps, seed)
-    else:
-        xy, heading, gain = map(np.asarray, motion)
-        if xy.shape != (steps, 2) or heading.shape != (steps,) or gain.shape != (steps,):
-            raise ValueError("Behavior requires aligned 1-ms positions, headings and speed gains")
-        if not all(np.isfinite(x).all() for x in (xy, heading, gain)) or np.any(gain < 0):
-            raise ValueError("Replay kinematics must be finite and speed nonnegative")
+def _build_trial(condition, law, record_grid):
+    """Compile one coupled scan for trials with the same circuit and readouts."""
     grid = PaperGrid(condition, law)
     hd = make_hd_ring(condition)
 
@@ -276,7 +287,47 @@ def run(condition, steps=None, seed=0, *, record_grid=False, law=InputLaw(), mot
 
         return (*readouts, grid_before) if record_grid else readouts
 
-    signals = bm.for_loop(step, (np.arange(steps), xy, heading, gain))
+    @bm.jit
+    def integrate(clock, xy, heading, gain):
+        # Only the membrane, adaptation and rates carry state across steps.
+        # All decoded coordinates and cue variables are overwritten by step.
+        for layer in (hd, grid):
+            layer.u[:] = 0.
+            layer.v[:] = 0.
+            layer.r[:] = 0.
+        return bm.for_loop(step, (clock, xy, heading, gain))
+
+    return integrate
+
+
+# Protocols run seeds consecutively. Keep only the current large grid in memory.
+_shared_trial = lru_cache(maxsize=1)(_build_trial)
+
+
+def run(condition, steps=None, seed=0, *, record_grid=False, law=InputLaw(), motion=None):
+    """Optionally retain full grid rates for short decoder regression runs."""
+    if steps is None:
+        steps = (
+            int(REFERENCE_STEPS / condition.speed)
+            if condition.fixed_travel_distance
+            else REFERENCE_STEPS
+        )
+    bm.set_dt(1.0)
+    np.random.seed(seed)
+    bm.random.seed(seed)
+    if motion is None:
+        xy, heading, gain = trajectory(condition, steps, seed)
+    else:
+        xy, heading, gain = map(np.asarray, motion)
+        if xy.shape != (steps, 2) or heading.shape != (steps,) or gain.shape != (steps,):
+            raise ValueError("Behavior requires aligned 1-ms positions, headings and speed gains")
+        if not all(np.isfinite(x).all() for x in (xy, heading, gain)) or np.any(gain < 0):
+            raise ValueError("Replay kinematics must be finite and speed nonnegative")
+    # Connection disorder is sampled at construction and belongs to one seed.
+    disordered = condition.hd_connection_noise or condition.gc_connection_noise
+    factory = _build_trial if disordered else _shared_trial
+    integrate = factory(condition, law, record_grid)
+    signals = integrate(np.arange(steps), xy, heading, gain)
     names = ["internal_hd", "decoded", "phase", "hd_rates", "gc_peak", "gc_examples"]
     if record_grid:
         names.append("grid_rates")
