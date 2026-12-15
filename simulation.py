@@ -8,7 +8,6 @@ import brainpy.math as bm
 import numpy as np
 from canns.models.basic.theta_sweep_model import DirectionCellNetwork, GridCellNetwork
 from canns.task.open_loop_navigation import ActionPolicy, CustomOpenLoopNavigationTask
-from canns_lib.spatial import Agent
 
 # Network_models.py, GD_cell.input_by_conjG_new: backward offset and active HD gate.
 HEADING_LAG = 1.2
@@ -110,17 +109,15 @@ def _navigation(condition, steps, seed):
         delta = dt * path_speed[:, None] * direction
         policy = PrescribedPath(origin + np.cumsum(delta, axis=0))
 
+    # The task owns the arena, the agent and the step clock. Free runs start
+    # at the arena centre along the initial heading; prescribed runs let the
+    # policy place the animal on every step instead.
     task = CustomOpenLoopNavigationTask(
         duration=steps * dt, dt=dt, width=2 * half, height=2 * half, dx=0.1,
         start_pos=origin, rng_seed=seed, progress_bar=False, action_policy=policy,
+        initial_head_direction=None if policy is not None else float(heading[0]),
         **motion,
     )
-    if policy is None:
-        # Random initialization followed by a reset consumes trajectory draws.
-        task.agent = Agent(
-            task.env, params=task.agent_params, init_pos=origin, rng_seed=seed,
-            init_vel=path_speed[0] * np.array([np.cos(heading[0]), np.sin(heading[0])]),
-        )
     # The protocol specifies integer ticks, including fractional-second runs.
     task.total_steps = steps
     task.run_steps = np.arange(steps)

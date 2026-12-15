@@ -13,7 +13,11 @@ python plates.py
 
 The first command writes one seeded trajectory. The full model stage runs 428 population trials, then computes the HD cell responses and turning-phase fits. Each trial stores its parameters, seed and measurements in `summary.json`, arrays in `traces.npz` and cycle summaries in CSV. Use `--results PATH` to start a separate run. [Simulation protocols](sweeps.py) · [HD recordings](hd_cells.py) · [Phase fits](author_phase.py)
 
-The [navigation task](simulation.py) replays prescribed paths through a CANNs action policy and uses a seeded canns-lib agent for free exploration. Heading follows the displacement over each 1 ms interval. Trials with fixed connectivity reuse a compiled BrainPy scan, resetting activity, adaptation and the noise seed before each run. Trials with random connection weights rebuild the network for each seed.
+The [navigation task](simulation.py) replays prescribed paths through a CANNs action policy and lets the same CANNs task own the seeded agent for free exploration, starting at the arena centre along the initial heading. Heading follows the displacement over each 1 ms interval. Trials with fixed connectivity reuse a compiled BrainPy scan, resetting activity, adaptation and the noise seed before each run. Trials with random connection weights rebuild the network for each seed.
+
+The animal-path and decoded-position panels are drawn by `canns.analyzer.visualization.plot_internal_position_trajectory`; the remaining paper plates stay in matplotlib because the CANNs helpers for tuning curves, raster plots and polar direction plots build their own figures and cannot be composed into the multi-panel layouts.
+
+Free exploration (`random`, `steady-exploration`) hands the whole walk to the CANNs agent, so the realized speed gain is a property of that agent's noise: over seeds 0–7 it spans about 0.52–0.76 around the nominal 0.5, and the seed-0 walk is one draw from that spread. The free-run panels are therefore illustrations of a walk, not controlled speed measurements; every prescribed protocol replays an exact path and is unaffected.
 
 To analyze saved trajectories, run `python reproduce.py events` for per-cycle measurements or `python reproduce.py readouts` for paired sweep and phase statistics. The latter uses the full model output. Run `python reproduce.py validation` for additional trajectories with independent seeds and a model autocorrelation control.
 

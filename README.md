@@ -40,7 +40,7 @@ During open-field exploration, the brain’s internal estimate of heading sweeps
 
 In the baseline model, a 100-cell head-direction (HD) ring and a 10,000-cell grid-cell (GC) network on a hexagonal torus evolve together in 1 ms steps. Firing rate adaptation and medial septal theta input drive the alternating sweeps of internal heading. Conjunctive grid × direction cells shift the input to the grid network along that heading, so the decoded position sweeps to the same side as the directional signal. Running speed modulates the strength of this input.
 
-The simulations use [CANNs](https://pypi.org/project/canns/1.5.0/) for navigation tasks, network dynamics and population decoding and [canns-lib](https://pypi.org/project/canns-lib/0.12.0/) for the spatial environment and agent.
+The simulations use [CANNs](https://pypi.org/project/canns/1.5.0/) for navigation tasks, network dynamics and population decoding, and [canns.analyzer.visualization](https://pypi.org/project/canns/1.5.0/) for the animal-path and decoded-position panels. The spatial environment and the agent come from the CANNs navigation task itself; [canns-lib](https://pypi.org/project/canns-lib/0.12.0/) reaches this repository only as the spatial backend underneath CANNs.
 
 [Recomputed figures](examples/figures/) · [Results by figure](COVERAGE.md) · [Model parameters](PARAMETERS.md) · [Cycle readouts](CYCLE_READOUTS.md) · [Reproduction guide](REPRODUCIBILITY.md)
 

@@ -10,6 +10,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
 import numpy as np
+from canns.analyzer.visualization import PlotConfig, plot_internal_position_trajectory
 
 from analysis.cycle_readouts import common_events, sha256
 from analysis.measurements import source_measure
@@ -109,10 +110,28 @@ def line(ax, x, y, xlabel, ylabel, sd=None):
 
 
 def path(ax, trace, sl=slice(2000, None)):
-    xy = trace["xy"][sl]
-    loc = trace["decoded"][sl]
-    ax.plot(*xy.T, color=".4", lw=1)
-    ax.scatter(*loc.T, c=trace["gc_peak"][sl], cmap=SWEEP, s=2, linewidths=0, rasterized=True)
+    """Animal path with the decoded grid-cell position, drawn by CANNs."""
+    plot_internal_position_trajectory(
+        internal_position=trace["decoded"][sl],
+        position=trace["xy"][sl],
+        max_activity=trace["gc_peak"][sl],
+        ax=ax,
+        config=PlotConfig(
+            title="",
+            show=False,
+            rasterized=True,
+            kwargs={
+                "cmap": SWEEP,
+                "trajectory_color": ".4",
+                "trajectory_linewidth": 1,
+                "scatter_size": 2,
+                "scatter_alpha": 1.0,
+                "add_colorbar": False,
+                "linewidths": 0,
+            },
+        ),
+    )
+    # CANNs sets an equal aspect with a fixed box; restore the panel limits.
     ax.set(xlabel="x (model units)", ylabel="y (model units)", aspect="equal")
 
 
